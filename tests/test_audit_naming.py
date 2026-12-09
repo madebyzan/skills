@@ -163,6 +163,56 @@ class AuditNamingTest(unittest.TestCase):
             self.assertIn("multi-positional-booleans", py_rules)
             self.assertIn("untyped-numeric-unit", py_rules)
 
+    def test_lexical_edge_cases_preserve_exports_and_line_numbers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            # TS regex literals containing quotes/backticks and TSX closing tags must not eat exports
+            (root / "src").mkdir()
+            (root / "src" / "parser.ts").write_text(
+                "const FENCE_RE = /^(`{3,}|~{3,})/u;\n"
+                "const QUOTE_RE = /[^\"'`]+/giu;\n"
+                "const ratio = 100 / 2;\n"
+                "export interface SyncData { timeout: number }\n",
+                encoding="utf-8",
+            )
+            (root / "src" / "Panel.tsx").write_text(
+                "export function PanelView(onClick: () => void) {\n"
+                "  return <div><button onClick={onClick} /></div>;\n"
+                "}\n"
+                "export interface PanelData { label: string }\n",
+                encoding="utf-8",
+            )
+
+            # Rust string literals with backslash-newline continuations must preserve exact line numbers
+            (root / "crates").mkdir()
+            (root / "crates" / "prompt.rs").write_text(
+                'const RULES: &str = "\\\n'
+                'line one\\\n'
+                'line two";\n'
+                "\n"
+                "pub struct PromptData {\n"
+                "    pub timeout: u64,\n"
+                "}\n",
+                encoding="utf-8",
+            )
+
+            proc = run_auditor(root)
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+            findings = json.loads(proc.stdout)
+
+            by_file = {}
+            for finding in findings:
+                by_file.setdefault(Path(finding["path"]).name, []).append(
+                    (finding["rule_id"], finding["line"])
+                )
+
+            self.assertIn(("vague-exported-suffix", 4), by_file.get("parser.ts", []))
+            self.assertIn(("untyped-numeric-unit", 4), by_file.get("parser.ts", []))
+            self.assertIn(("vague-exported-suffix", 4), by_file.get("Panel.tsx", []))
+            self.assertIn(("vague-exported-suffix", 5), by_file.get("prompt.rs", []))
+            self.assertIn(("untyped-numeric-unit", 6), by_file.get("prompt.rs", []))
+
     def test_base_ref_pr_diff_mode(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -66,7 +66,13 @@ skills/
 │       ├── README.md
 │       ├── README.zh-CN.md
 │       ├── scripts/
-│       │   └── audit_naming.py
+│       │   ├── audit_naming.py
+│       │   └── naming_audit/
+│       │       ├── discovery.py
+│       │       ├── models.py
+│       │       ├── preprocess.py
+│       │       ├── extractors/
+│       │       └── rules/
 │       └── references/
 │           ├── api-events-data.md
 │           ├── examples.md

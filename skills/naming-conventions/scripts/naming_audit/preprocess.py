@@ -11,10 +11,74 @@ RUST_INLINE_TEST_MOD_RE = re.compile(
     r"#\[cfg\(\s*test\s*\)\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+[A-Za-z_][A-Za-z0-9_]*\s*\{",
     re.MULTILINE,
 )
+JS_REGEX_PRECEDING_KEYWORDS = frozenset(
+    {
+        "return",
+        "case",
+        "throw",
+        "in",
+        "instanceof",
+        "of",
+        "typeof",
+        "void",
+        "delete",
+        "new",
+        "yield",
+        "await",
+        "else",
+        "do",
+    }
+)
+JS_REGEX_PRECEDING_CHARS = frozenset("([{=,:;!&|?*%^~")
 
 
 def _blank_preserving_newlines(chunk: str) -> str:
     return "".join("\n" if ch == "\n" else " " for ch in chunk)
+
+
+def _advance_escape(source: str, out: list[str], index: int) -> int:
+    """Advance past a backslash escape inside a string, preserving escaped newlines."""
+    n = len(source)
+    if index + 1 < n:
+        if source[index + 1] == "\n":
+            out[index + 1] = "\n"
+            return index + 2
+        if source[index + 1] == "\r" and index + 2 < n and source[index + 2] == "\n":
+            out[index + 2] = "\n"
+            return index + 3
+        return index + 2
+    return index + 1
+
+
+def _scan_js_regex_end(source: str, start: int) -> int:
+    """Return index right after a JS/TS regex literal (including flags), or -1 if invalid."""
+    n = len(source)
+    j = start + 1
+    in_char_class = False
+    while j < n:
+        c = source[j]
+        if c in ("\n", "\r"):
+            return -1
+        if c == "\\":
+            if j + 1 < n and source[j + 1] not in ("\n", "\r"):
+                j += 2
+                continue
+            return -1
+        if c == "[":
+            in_char_class = True
+            j += 1
+            continue
+        if c == "]":
+            in_char_class = False
+            j += 1
+            continue
+        if c == "/" and not in_char_class:
+            j += 1
+            while j < n and source[j].isalpha():
+                j += 1
+            return j
+        j += 1
+    return -1
 
 
 def extract_vue_script_blocks(source: str) -> str:
@@ -61,15 +125,16 @@ def strip_rust_inline_tests(source: str) -> str:
 def strip_c_style_comments_and_strings(
     source: str, *, language: str
 ) -> str:
-    """Replace comments and string literals with spaces while preserving line numbers.
+    """Replace comments, string literals, and JS/TS regex literals with spaces while preserving line numbers.
 
-    Supports TypeScript/JavaScript (`//`, `/* */`, `"..."`, `'...'`, `` `...` ``)
+    Supports TypeScript/JavaScript (`//`, `/* */`, `"..."`, `'...'`, `` `...` ``, `/regex/flags`)
     and Rust (`//`, `/* */` including nested block comments, `"..."`, `r#"..."#`,
     and char literals without breaking Rust lifetimes like `'a` or `'static`).
     """
     n = len(source)
     out = [" "] * n
     i = 0
+    regex_allowed = True
 
     while i < n:
         ch = source[i]
@@ -100,6 +165,14 @@ def strip_c_style_comments_and_strings(
                 i += 1
             continue
 
+        # JS/TS regex literal /pattern/flags
+        if ch == "/" and language == "typescript" and regex_allowed:
+            regex_end = _scan_js_regex_end(source, i)
+            if regex_end != -1:
+                i = regex_end
+                regex_allowed = False
+                continue
+
         # Rust raw string r"...", r#"..."#, br#"..."#
         if language == "rust" and (
             ch == "r" or (ch == "b" and nxt == "r")
@@ -127,12 +200,13 @@ def strip_c_style_comments_and_strings(
                 if source[i] == "\n":
                     out[i] = "\n"
                 if source[i] == "\\":
-                    i += 2
+                    i = _advance_escape(source, out, i)
                     continue
                 if source[i] == '"':
                     i += 1
                     break
                 i += 1
+            regex_allowed = False
             continue
 
         # Single-quoted string (TS/JS) or char literal (Rust, avoiding lifetimes like 'a)
@@ -157,12 +231,13 @@ def strip_c_style_comments_and_strings(
                 if source[i] == "\n":
                     out[i] = "\n"
                 if source[i] == "\\":
-                    i += 2
+                    i = _advance_escape(source, out, i)
                     continue
                 if source[i] == "'":
                     i += 1
                     break
                 i += 1
+            regex_allowed = False
             continue
 
         # JS/TS template literal `...`
@@ -172,13 +247,51 @@ def strip_c_style_comments_and_strings(
                 if source[i] == "\n":
                     out[i] = "\n"
                 if source[i] == "\\":
-                    i += 2
+                    i = _advance_escape(source, out, i)
                     continue
                 if source[i] == "`":
                     i += 1
                     break
                 i += 1
+            regex_allowed = False
             continue
+
+        # Track JS/TS lexical context for `/` (regex literal vs division)
+        if language == "typescript":
+            if ch.isalpha() or ch in ("_", "$"):
+                j = i + 1
+                while j < n and (source[j].isalnum() or source[j] in ("_", "$")):
+                    j += 1
+                word = source[i:j]
+                for k in range(i, j):
+                    out[k] = source[k]
+                regex_allowed = word in JS_REGEX_PRECEDING_KEYWORDS
+                i = j
+                continue
+            if ch.isdigit():
+                out[i] = ch
+                regex_allowed = False
+                i += 1
+                continue
+            if ch == "=" and nxt == ">":
+                out[i] = ch
+                out[i + 1] = nxt
+                regex_allowed = True
+                i += 2
+                continue
+            if ch in ("+", "-"):
+                if nxt == ch:
+                    out[i] = ch
+                    out[i + 1] = nxt
+                    regex_allowed = False
+                    i += 2
+                    continue
+                out[i] = ch
+                regex_allowed = True
+                i += 1
+                continue
+            if not ch.isspace():
+                regex_allowed = ch in JS_REGEX_PRECEDING_CHARS
 
         out[i] = ch
         i += 1

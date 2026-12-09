@@ -149,8 +149,9 @@ class AuditNamingTest(unittest.TestCase):
             (root / "py_service" / "client.py").write_text(
                 "from typing import Optional\n"
                 "class SyncManager:\n"
-                "    timeout: Optional[int] = None\n"
-                "    disable_cache: Optional[bool] = None\n"
+                "    connect_timeout: Optional[int] = None\n"
+                "    no_retry: Optional[bool] = None\n"
+                "    no_op: bool = False\n"
                 "def run_sync(workspace_id: str, force: Optional[bool], dry_run: bool) -> None:\n"
                 "    pass\n",
                 encoding="utf-8",

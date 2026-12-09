@@ -12,15 +12,31 @@ VAGUE_TYPE_SUFFIX_RE = re.compile(
 COMPOUND_VERB_NAME_RE = re.compile(
     r"^(?:[a-z][a-z0-9_]*_and_[a-z0-9_]+|[a-z][A-Za-z0-9]*And[A-Z][A-Za-z0-9]*)$"
 )
-NON_ACTION_AND_PREFIXES = ("from_", "with_", "between_", "from", "with", "between")
 NEGATIVE_BOOL_NAME_RE = re.compile(
     r"^(?:isNot[A-Z][A-Za-z0-9]*|is_not_[a-z0-9_]+|"
     r"disable[A-Z][A-Za-z0-9]*|disable_[a-z0-9_]+|"
-    r"no[A-Z][A-Za-z0-9]*|hide[A-Z][A-Za-z0-9]*|hide_[a-z0-9_]+|"
-    r"skip[A-Z][A-Za-z0-9]*|skip_[a-z0-9_]+|without[A-Z][A-Za-z0-9]*|without_[a-z0-9_]+)$"
+    r"no[A-Z][A-Za-z0-9]*|no_[a-z0-9_]+|"
+    r"hide[A-Z][A-Za-z0-9]*|hide_[a-z0-9_]+|"
+    r"skip[A-Z][A-Za-z0-9]*|skip_[a-z0-9_]+|"
+    r"without[A-Z][A-Za-z0-9]*|without_[a-z0-9_]+)$"
 )
 UNTYPED_NUMERIC_NAMES = frozenset(
-    {"timeout", "delay", "ttl", "interval", "maxSize", "max_size", "minSize", "min_size", "latency"}
+    {
+        "timeout",
+        "delay",
+        "ttl",
+        "interval",
+        "maxSize",
+        "max_size",
+        "minSize",
+        "min_size",
+        "latency",
+        "debounce",
+        "cooldown",
+    }
+)
+UNTYPED_NUMERIC_SUFFIX_RE = re.compile(
+    r"(?:Timeout|_timeout|Delay|_delay|Interval|_interval|Ttl|_ttl|Latency|_latency|Debounce|_debounce|Cooldown|_cooldown)$"
 )
 
 EXEMPT_DOMAIN_SYMBOLS = frozenset(
@@ -36,6 +52,10 @@ EXEMPT_DOMAIN_SYMBOLS = frozenset(
     }
 )
 EXEMPT_NEG_BOOLS = frozenset({"noOp", "noop", "no_op", "noWrap", "noValidate"})
+
+
+def _is_untyped_numeric_name(name: str) -> bool:
+    return name in UNTYPED_NUMERIC_NAMES or bool(UNTYPED_NUMERIC_SUFFIX_RE.search(name))
 
 
 def _is_non_action_and_name(name: str) -> bool:
@@ -149,7 +169,7 @@ def audit_semantics(
                             ),
                         )
                     )
-            if param.is_numeric and param.name in UNTYPED_NUMERIC_NAMES:
+            if param.is_numeric and _is_untyped_numeric_name(param.name):
                 key = (param.line, param.name)
                 if key not in seen_untyped_nums:
                     seen_untyped_nums.add(key)
@@ -184,7 +204,7 @@ def audit_semantics(
                             ),
                         )
                     )
-            if field.is_numeric and field.name in UNTYPED_NUMERIC_NAMES:
+            if field.is_numeric and _is_untyped_numeric_name(field.name):
                 key = (field.line, field.name)
                 if key not in seen_untyped_nums:
                     seen_untyped_nums.add(key)

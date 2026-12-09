@@ -173,7 +173,7 @@ VAGUE_EXPORT_SUFFIX_RE = re.compile(
     rf"\b(?:export\s+(?:default\s+)?(?:interface|type|class|function|const)|"
     rf"{RUST_VIS_RE}\s+(?:async\s+)?(?:struct|enum|trait|type|fn)|"
     rf"class)\s+"
-    r"([A-Za-z_][A-Za-z0-9_]*?(?:Card|Box|Widget|Panel|Manager|Detail|Details|Data|Entry|Record))\b"
+    r"([A-Za-z_][A-Za-z0-9_]*?(?:Card|Box|Widget|Panel|Manager|Detail|Details|Data|Entry|Record|Info|Summary|Service))\b"
 )
 
 COMPOUND_VERB_RE = re.compile(
@@ -184,7 +184,8 @@ COMPOUND_VERB_RE = re.compile(
 NEGATIVE_BOOL_RE = re.compile(
     r"\b(isNot[A-Z][A-Za-z0-9]*|is_not_[a-z0-9_]+|"
     r"disable[A-Z][A-Za-z0-9]*|disable_[a-z0-9_]+|"
-    r"no[A-Z][A-Za-z0-9]*|hide[A-Z][A-Za-z0-9]*|hide_[a-z0-9_]+)"
+    r"no[A-Z][A-Za-z0-9]*|hide[A-Z][A-Za-z0-9]*|hide_[a-z0-9_]+|"
+    r"skip[A-Z][A-Za-z0-9]*|skip_[a-z0-9_]+|without[A-Z][A-Za-z0-9]*|without_[a-z0-9_]+)"
     r"(?:\s*\??\s*:\s*(?:boolean|bool)\b|\s*=\s*(?:true|false|True|False)\b)"
 )
 
@@ -192,6 +193,11 @@ MULTILINE_FUNC_SIGNATURE_RE = re.compile(
     rf"^[ \t]*(?:export\s+(?:async\s+)?function|{RUST_VIS_RE}\s+(?:async\s+)?fn|(?:async\s+)?def)\s+"
     r"([A-Za-z_][A-Za-z0-9_]*)\s*(?:<[^>]*>)?\s*\(([^)]*)\)",
     re.MULTILINE | re.DOTALL,
+)
+
+UNTYPED_NUMERIC_FIELD_RE = re.compile(
+    r"\b(timeout|delay|ttl|interval|maxSize|max_size|minSize|min_size|latency)"
+    r"\s*\??\s*:\s*(?:number|u16|u32|u64|u128|i16|i32|i64|i128|usize|isize|f32|f64|int|float)\b"
 )
 
 
@@ -626,8 +632,25 @@ def audit_source_contents(file_path: Path, rel_path: str) -> list[AuditFinding]:
                     )
                 )
 
+            for match in UNTYPED_NUMERIC_FIELD_RE.finditer(line):
+                identifier = match.group(1)
+                findings.append(
+                    AuditFinding(
+                        severity="REVIEW",
+                        rule_id="untyped-numeric-unit",
+                        path=rel_path,
+                        line=line_number,
+                        message=(
+                            f"Numeric field/parameter '{identifier}' omits a unit suffix; "
+                            "prefer explicit units such as '*Ms', '*Sec', '*Bytes', or '*_seconds'."
+                        ),
+                    )
+                )
+
     if not in_tests:
         for match in MULTILINE_FUNC_SIGNATURE_RE.finditer(content):
+            if re.match(r"^[ \t]*pub\s*\(\s*super\s*\)", match.group(0)):
+                continue
             fn_name, param_list = match.group(1), match.group(2)
             if fn_name.startswith("_") or fn_name.endswith("_id") or fn_name.endswith("Id"):
                 continue

@@ -48,7 +48,8 @@ class AuditNamingTest(unittest.TestCase):
             # Valid Rust & Python modules
             (root / "crates" / "billing").mkdir(parents=True)
             (root / "crates" / "billing" / "reconciliation.rs").write_text(
-                "pub(crate) fn from_id(id: &str) -> &str { id }\n",
+                "pub(crate) fn from_id(id: &str) -> &str { id }\n"
+                "pub(super) fn settle(id: i64) -> i64 { id }\n",
                 encoding="utf-8",
             )
             (root / "py_pkg").mkdir()
@@ -69,7 +70,8 @@ class AuditNamingTest(unittest.TestCase):
             (root / "features" / "billing" / "index.ts").write_text("export {};\n", encoding="utf-8")
             (root / "features" / "billing" / "schema").mkdir(parents=True)
             (root / "features" / "billing" / "schema" / "invoice-schema.ts").write_text(
-                "export interface InvoiceDetail { disableCache: boolean }\n"
+                "export interface InvoiceDetail { disableCache: boolean; skipZeroRows: boolean; timeout: number }\n"
+                "export interface BillingSummary { totalCents: number }\n"
                 "export async function checkAndInstall(\n"
                 "  id: string,\n"
                 ") {}\n",
@@ -87,6 +89,11 @@ class AuditNamingTest(unittest.TestCase):
             self.assertIn("negative-boolean", rule_ids)
             self.assertIn("compound-verb-intent", rule_ids)
             self.assertIn("bare-id-param", rule_ids)
+            self.assertIn("untyped-numeric-unit", rule_ids)
+            neg_msgs = [f["message"] for f in findings if f["rule_id"] == "negative-boolean"]
+            self.assertTrue(any("skipZeroRows" in msg for msg in neg_msgs))
+            vague_msgs = [f["message"] for f in findings if f["rule_id"] == "vague-exported-suffix"]
+            self.assertTrue(any("BillingSummary" in msg for msg in vague_msgs))
 
     def test_base_ref_pr_diff_mode(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

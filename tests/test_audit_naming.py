@@ -19,42 +19,78 @@ def run_auditor(target: Path, *extra_args: str) -> subprocess.CompletedProcess[s
 
 
 class AuditNamingTest(unittest.TestCase):
-    def test_self_dogfooding_has_zero_structural_defects(self) -> None:
-        proc = run_auditor(REPO_ROOT, "--structural-only", "--fail-on-structural")
+    def test_self_dogfooding_has_zero_defects_or_candidates(self) -> None:
+        proc = run_auditor(REPO_ROOT, "--fail-on-structural")
         self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
         findings = json.loads(proc.stdout)
         self.assertEqual(findings, [])
 
-    def test_valid_polyglot_conventions_and_namingignore(self) -> None:
+    def test_valid_polyglot_conventions_and_exemptions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / ".namingignore").write_text("legacy/*\n", encoding="utf-8")
             (root / "legacy").mkdir()
             (root / "legacy" / "utils.ts").write_text("export const x = 1;\n", encoding="utf-8")
 
-            # Valid TS kebab-case, dot-role, and PascalCase single-type files
+            # Valid TS: kebab-case, dot-role, PascalCase type, prose summary function,
+            # nested callback parens with `id`, comments & template strings
             (root / "src").mkdir()
-            (root / "src" / "auth.store.ts").write_text("export const useAuthStore = () => {};\n", encoding="utf-8")
-            (root / "src" / "SearchMatch.ts").write_text("export interface SearchMatch { query: string }\n", encoding="utf-8")
+            (root / "src" / "auth.store.ts").write_text(
+                "/* export interface FakeData { disableCache: boolean; timeout: number } */\n"
+                "export const promptText = `export interface IgnoredInfo { timeout: number }`;\n"
+                "export const useAuthStore = () => {};\n",
+                encoding="utf-8",
+            )
+            (root / "src" / "SearchMatch.ts").write_text(
+                "export interface SearchMatch { query: string }\n"
+                "export function editMediaSummary(text: string) { return text; }\n",
+                encoding="utf-8",
+            )
             (root / "src" / "relation-repository.ts").write_text(
-                "export function getRelation(relationId: string) { return relationId; }\n",
+                "export function collectShortcuts(\n"
+                "  relationId: string,\n"
+                "  getEffective: (id: string) => string,\n"
+                ") { return getEffective(relationId); }\n",
+                encoding="utf-8",
+            )
+
+            # Valid Vue SFC with <template> containing bool attributes (must not be scanned)
+            (root / "src" / "ArtifactPicker.vue").write_text(
+                "<template><div :hideTitle=\"false\" :disableCache=\"false\" /></template>\n"
+                "<script setup lang=\"ts\">\n"
+                "defineProps<{ titleVisible?: boolean }>();\n"
+                "</script>\n",
                 encoding="utf-8",
             )
 
             # Framework route files
             (root / "app" / "users" / "[id]").mkdir(parents=True)
-            (root / "app" / "users" / "[id]" / "page.tsx").write_text("export default function Page() {}\n", encoding="utf-8")
+            (root / "app" / "users" / "[id]" / "page.tsx").write_text(
+                "export default function Page() {}\n", encoding="utf-8"
+            )
 
-            # Valid Rust & Python modules
+            # Valid Rust: pub(super) internal helpers, external trait impl, inline #[cfg(test)] mod tests
             (root / "crates" / "billing").mkdir(parents=True)
             (root / "crates" / "billing" / "reconciliation.rs").write_text(
                 "pub(crate) fn from_id(id: &str) -> &str { id }\n"
-                "pub(super) fn settle(id: i64) -> i64 { id }\n",
+                "pub(super) fn settle_and_log(id: i64) -> i64 { id }\n"
+                "impl ExternalClient for BillingClient {\n"
+                "    fn post(&self, max_size: usize) -> usize { max_size }\n"
+                "}\n"
+                "#[cfg(test)]\n"
+                "mod tests {\n"
+                "    pub struct FakeData { pub disable_cache: bool, pub timeout: u64 }\n"
+                "    pub fn check_and_install(id: &str) {}\n"
+                "}\n",
                 encoding="utf-8",
             )
+
+            # Valid Python: AST keyword-only booleans, private helper, docstrings
             (root / "py_pkg").mkdir()
             (root / "py_pkg" / "retry_policy.py").write_text(
-                "def calculate_backoff_ms(attempt_count: int) -> int:\n    return attempt_count * 100\n",
+                '"""export interface FakeData { timeout: number }"""\n'
+                "def calculate_backoff_ms(attempt_count: int, *, jitter_enabled: bool = True, strict: bool = False) -> int:\n"
+                "    return attempt_count * 100\n",
                 encoding="utf-8",
             )
 
@@ -63,7 +99,7 @@ class AuditNamingTest(unittest.TestCase):
             findings = json.loads(proc.stdout)
             self.assertEqual(findings, [])
 
-    def test_detects_structural_and_semantic_defects(self) -> None:
+    def test_detects_structural_and_semantic_defects_across_languages(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "features" / "billing" / "types").mkdir(parents=True)
@@ -74,7 +110,27 @@ class AuditNamingTest(unittest.TestCase):
                 "export interface BillingSummary { totalCents: number }\n"
                 "export async function checkAndInstall(\n"
                 "  id: string,\n"
+                "  force: boolean,\n"
+                "  silent: boolean,\n"
                 ") {}\n",
+                encoding="utf-8",
+            )
+
+            # Rust private #[tauri::command] is still a public IPC boundary
+            (root / "crates" / "ipc").mkdir(parents=True)
+            (root / "crates" / "ipc" / "commands.rs").write_text(
+                "#[tauri::command]\n"
+                "async fn archive_and_notify(id: String) {}\n",
+                encoding="utf-8",
+            )
+
+            # Python AST boundary detection (class suffix + positional bools + untyped numeric)
+            (root / "py_service").mkdir()
+            (root / "py_service" / "client.py").write_text(
+                "class SyncManager:\n"
+                "    pass\n"
+                "def run_sync(workspace_id: str, force: bool, dry_run: bool, timeout: int) -> None:\n"
+                "    pass\n",
                 encoding="utf-8",
             )
 
@@ -90,10 +146,22 @@ class AuditNamingTest(unittest.TestCase):
             self.assertIn("compound-verb-intent", rule_ids)
             self.assertIn("bare-id-param", rule_ids)
             self.assertIn("untyped-numeric-unit", rule_ids)
-            neg_msgs = [f["message"] for f in findings if f["rule_id"] == "negative-boolean"]
-            self.assertTrue(any("skipZeroRows" in msg for msg in neg_msgs))
-            vague_msgs = [f["message"] for f in findings if f["rule_id"] == "vague-exported-suffix"]
-            self.assertTrue(any("BillingSummary" in msg for msg in vague_msgs))
+            self.assertIn("multi-positional-booleans", rule_ids)
+
+            # Verify Tauri private command was detected as boundary
+            tauri_rules = {
+                f["rule_id"] for f in findings if f["path"].endswith("commands.rs")
+            }
+            self.assertIn("compound-verb-intent", tauri_rules)
+            self.assertIn("bare-id-param", tauri_rules)
+
+            # Verify Python AST detections
+            py_rules = {
+                f["rule_id"] for f in findings if f["path"].endswith("client.py")
+            }
+            self.assertIn("vague-exported-suffix", py_rules)
+            self.assertIn("multi-positional-booleans", py_rules)
+            self.assertIn("untyped-numeric-unit", py_rules)
 
     def test_base_ref_pr_diff_mode(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -27,10 +27,10 @@ npx skills add madebyzan/skills -s naming-conventions -g
   - `rust.md`：RFC 430、所有权转换前缀（`as_`/`to_`/`into_`/`from_`/`try_`）、模块布局、CQS（`queries/` vs. `commands/`）与测试规范。
   - `python.md`：PEP 8、Protocol/ABC、Pydantic 线协议模型 vs. 领域模型、异步命名、内置名遮蔽防范与 pytest 规范。
   - `examples.md`：典型 Before/After 重构对照示例。
-- **零依赖自动化审计脚本 (`scripts/audit_naming.py`)**：
-  - 确定性结构缺陷检测（`STRUCTURAL`）：同名文件与目录冲突、特性目录 `index.ts` 桶文件、兜底文件/目录（`utils`、`common`、`types/`）、各语言命名风格违规、`schema/` 下重复 `-schema` 后缀、前端 `-database` 后缀。
-  - 高信噪比语义候选扫描（`REVIEW`）：`_and_` 复合意图函数、否定布尔值、多行裸 `id` 参数、模糊容器/载荷后缀（`*Card`、`*Box`、`*Manager`、`*Detail`、`*Data`、`*Entry`、`*Record`）。
-  - 框架与真实项目豁免：支持 Next.js / Nuxt / SvelteKit 约定式路由、包入口 `src/index.ts`、标准 DOM/领域类型（`FormData`、`ImageData`、`DnsRecord`）以及 `.namingignore`。
+- **零依赖自动化审计引擎 (`scripts/audit_naming.py` + `scripts/naming_audit/`)**：
+  - 确定性结构缺陷检测（`STRUCTURAL`）：同名文件与目录冲突、特性目录 `index.ts`/`index.tsx` 桶文件、兜底文件/目录（`utils`、`common`、`types/`）、各语言命名风格违规、`schema/` 下重复 `-schema` 后缀、前端 `-database` 后缀。
+  - 高信噪比语义候选扫描（`REVIEW`）：`_and_` 复合意图函数、否定布尔值、多行裸 `id` 参数、多位置布尔参数、缺单位数值字段/参数、以及模糊容器/载荷后缀（`*Card`、`*Box`、`*Panel`、`*Manager`、`*Detail`、`*Data`、`*Entry`、`*Record`、`*Info`、`*Summary`、`*Service`）。
+  - 框架与真实项目豁免：支持 Next.js / Nuxt / SvelteKit 约定式路由、包入口 `src/index.ts`、标准 DOM/领域类型（`FormData`、`ImageData`、`DnsRecord`），并自动继承仓库根目录与审计目标目录的 `.namingignore`。
 
 ## 审计脚本 CLI 用法
 
@@ -55,7 +55,7 @@ python3 scripts/audit_naming.py ./src --format json
 
 ### 自定义忽略规则（`.namingignore`）
 
-在目标根目录放置 `.namingignore`（支持标准 glob 语法），或通过 `--ignore <pattern>` 参数传入：
+在仓库根目录或审计目标根目录放置 `.namingignore`（支持标准 glob 语法），或通过 `--ignore <pattern>` 参数传入：
 
 ```gitignore
 # 生成的绑定文件与历史快照

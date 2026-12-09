@@ -1,6 +1,6 @@
 ---
 name: naming-conventions
-description: Design, audit, and refactor software identifiers, files, modules, APIs, events, commands, database fields, and boolean flags using domain-driven naming standards across TypeScript, Vue, React, Rust, and Python. Includes an automated structural naming auditor script and modular per-language references. Use whenever the user asks to name variables, functions, types, components, files, directories, RPC/IPC/REST endpoints, or events, audit or review code for naming quality, refactor vague names (like Data, Detail, Manager, Card, Box, utils, index.ts), check semantic verb consistency, or plan atomic contract renames.
+description: Design, audit, and refactor domain-driven names across TypeScript, Vue, React, Rust, and Python. Use when naming identifiers, files, APIs, or events, auditing naming quality, refactoring vague names, or planning cross-layer renames.
 ---
 # Naming Conventions
 
@@ -43,7 +43,7 @@ Select the mode that matches the user's request:
    - `--changed-only` (audit local git modified, staged, and untracked files under target)
    - `--base <ref>` (audit files changed relative to a git base ref such as `origin/main` for CI PR checks)
    - `--ts-casing auto|kebab|pascal` (`auto` is default: accepts `kebab-case.ts`, dot-role `*.store.ts`, and `PascalCase.ts` for single-type/entity files)
-   - `--ignore <pattern>` (repeatable; also auto-reads `.namingignore` in the target root)
+   - `--ignore <pattern>` (repeatable; also auto-reads `.namingignore` from the repo root and target directory)
    - `--format md|json` (output Markdown report by default, or structured JSON)
    - `--structural-only` / `--fail-on-structural` (CI gate on deterministic structural defects only)
 2. Inspect flagged candidates and surrounding code semantically. Never treat script warnings as blind errors; verify real domain intent, framework route conventions, package entry points, and local-scope exceptions.

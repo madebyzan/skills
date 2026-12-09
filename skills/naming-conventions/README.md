@@ -27,10 +27,10 @@ npx skills add madebyzan/skills -s naming-conventions -g
   - `rust.md`: RFC 430, conversion prefixes (`as_`/`to_`/`into_`/`from_`/`try_`), module layout, CQS (`queries/` vs. `commands/`), and tests.
   - `python.md`: PEP 8, Protocols/ABCs, Pydantic vs. domain models, async naming, avoiding builtin/stdlib shadowing, and pytest.
   - `examples.md`: Concrete Before/After refactorings to calibrate judgment.
-- **Zero-Dependency Auditor Script (`scripts/audit_naming.py`)**:
-  - Deterministic structural checks (`STRUCTURAL`): sibling stem collisions, feature `index.ts` barrels, catch-all files/directories (`utils`, `common`, `types/`), language casing mismatches, redundant `-schema` suffixes, and `-database` frontend suffixes.
-  - High-signal semantic review pre-scanner (`REVIEW`): `_and_` compound intents, negative booleans, multiline bare `id` parameters, and vague container/payload suffixes (`*Card`, `*Box`, `*Manager`, `*Detail`, `*Data`, `*Entry`, `*Record`).
-  - Framework-aware exemptions: Next.js / Nuxt / SvelteKit file-based routing, package root `src/index.ts`, DOM/domain types (`FormData`, `ImageData`, `DnsRecord`), and custom `.namingignore` patterns.
+- **Zero-Dependency Auditor (`scripts/audit_naming.py` + `scripts/naming_audit/`)**:
+  - Deterministic structural checks (`STRUCTURAL`): sibling stem collisions, feature `index.ts`/`index.tsx` barrels, catch-all files/directories (`utils`, `common`, `types/`), language casing mismatches, redundant `-schema` suffixes, and `-database` frontend suffixes.
+  - High-signal semantic review pre-scanner (`REVIEW`): `_and_` compound intents, negative booleans, multiline bare `id` parameters, multi-positional boolean flags, unitless numeric fields/parameters, and vague container/payload suffixes (`*Card`, `*Box`, `*Panel`, `*Manager`, `*Detail`, `*Data`, `*Entry`, `*Record`, `*Info`, `*Summary`, `*Service`).
+  - Framework-aware exemptions: Next.js / Nuxt / SvelteKit file-based routing, package root `src/index.ts`, DOM/domain types (`FormData`, `ImageData`, `DnsRecord`), and `.namingignore` inheritance from both repo root and target directory.
 
 ## Auditor CLI Usage
 
@@ -55,7 +55,7 @@ python3 scripts/audit_naming.py ./src --format json
 
 ### Custom Ignores (`.namingignore`)
 
-Create a `.namingignore` file at your audit target root (same glob style as `.gitignore`) or pass repeatable `--ignore <pattern>` flags:
+Create a `.namingignore` file at your repository root or audit target root (same glob style as `.gitignore`), or pass repeatable `--ignore <pattern>` flags:
 
 ```gitignore
 # Generated bindings and legacy snapshots

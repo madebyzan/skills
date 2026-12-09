@@ -48,7 +48,6 @@ DEFAULT_IGNORED_DIRS = frozenset(
         "__pycache__",
         ".venv",
         "venv",
-        "env",
         ".env",
         ".pytest_cache",
         ".mypy_cache",
@@ -95,15 +94,40 @@ MULTI_PART_SUFFIXES = (
 SOURCE_EXTENSIONS = frozenset({".ts", ".tsx", ".vue", ".rs", ".py"})
 
 
+def _read_ignore_file(ignore_file: Path, *, relative_prefix: str = "") -> list[str]:
+    patterns: list[str] = []
+    if not ignore_file.is_file():
+        return patterns
+    for raw_line in ignore_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        cleaned = line.rstrip("/")
+        patterns.append(cleaned)
+        if relative_prefix and cleaned.startswith(f"{relative_prefix}/"):
+            patterns.append(cleaned[len(relative_prefix) + 1 :])
+    return patterns
+
+
 def load_ignore_patterns(target: Path, cli_ignores: Iterable[str]) -> tuple[str, ...]:
     patterns = list(cli_ignores)
-    ignore_file = (target if target.is_dir() else target.parent) / ".namingignore"
-    if ignore_file.is_file():
-        for raw_line in ignore_file.read_text(encoding="utf-8", errors="ignore").splitlines():
-            line = raw_line.strip()
-            if line and not line.startswith("#"):
-                patterns.append(line.rstrip("/"))
-    return tuple(patterns)
+    base_dir = target if target.is_dir() else target.parent
+    patterns.extend(_read_ignore_file(base_dir / ".namingignore"))
+
+    # Also honor a repo-root .namingignore when auditing a subdirectory (e.g. `./src`)
+    try:
+        repo_root = _git_repo_root(base_dir)
+    except RuntimeError:
+        repo_root = None
+
+    if repo_root is not None and repo_root != base_dir:
+        try:
+            rel_prefix = base_dir.relative_to(repo_root).as_posix()
+        except ValueError:
+            rel_prefix = ""
+        patterns.extend(_read_ignore_file(repo_root / ".namingignore", relative_prefix=rel_prefix))
+
+    return tuple(dict.fromkeys(patterns))
 
 
 def is_ignored_path(name: str, rel_path: str, ignore_patterns: Iterable[str]) -> bool:

@@ -13,14 +13,13 @@ from naming_audit.models import (
 )
 from naming_audit.preprocess import (
     find_matching_delimiter,
+    skip_optional_generics,
     split_top_level_commas,
-    strip_c_style_comments_and_strings,
+    strip_rust,
     strip_rust_inline_tests,
 )
 
-RUST_TRAIT_IMPL_RE = re.compile(
-    r"\bimpl(?:<[^>]*>)?\s+[A-Za-z_][A-Za-z0-9_:<> ,]*\s+for\s+[^{;]+\{"
-)
+RUST_IMPL_START_RE = re.compile(r"\bimpl\b")
 RUST_TYPE_DECL_RE = re.compile(
     r"\b(pub(?:\s*\(\s*(?:crate|super|in\s+[^)]+)\s*\))?)\s+"
     r"(struct|enum|trait|type)\s+([A-Za-z_][A-Za-z0-9_]*)\b"
@@ -28,8 +27,7 @@ RUST_TYPE_DECL_RE = re.compile(
 RUST_FN_HEADER_RE = re.compile(
     r"^[ \t]*((?:#\[[^\]]*\]\s*)*)"
     r"(pub(?:\s*\(\s*(?:crate|super|in\s+[^)]+)\s*\))?\s+)?"
-    r"(?:const\s+|async\s+|unsafe\s+)*fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*"
-    r"(?:<[^>]*>)?\s*\(",
+    r"(?:const\s+|async\s+|unsafe\s+|extern\s+)*fn\s+([A-Za-z_][A-Za-z0-9_]*)\b",
     re.MULTILINE,
 )
 RUST_BOOL_FIELD_RE = re.compile(
@@ -58,12 +56,49 @@ def _is_boundary_visibility(vis_text: str) -> bool:
 
 
 def _find_trait_impl_spans(cleaned: str) -> list[tuple[int, int]]:
+    """Locate `{ ... }` spans of `impl<...> Trait<...> for Target<...> { ... }` blocks."""
     spans: list[tuple[int, int]] = []
-    for match in RUST_TRAIT_IMPL_RE.finditer(cleaned):
-        brace_open = match.end() - 1
-        brace_close = find_matching_delimiter(cleaned, brace_open, "{", "}")
-        if brace_close != -1:
-            spans.append((brace_open, brace_close))
+    n = len(cleaned)
+    for match in RUST_IMPL_START_RE.finditer(cleaned):
+        idx = skip_optional_generics(cleaned, match.end())
+        # Scan header up to top-level `{` or `;` looking for top-level `for`
+        angle_depth = 0
+        paren_depth = 0
+        bracket_depth = 0
+        has_for_keyword = False
+        brace_open = -1
+        while idx < n:
+            ch = cleaned[idx]
+            if ch == "<":
+                angle_depth += 1
+            elif ch == ">":
+                if not (idx > 0 and cleaned[idx - 1] == "="):
+                    angle_depth = max(0, angle_depth - 1)
+            elif ch == "(":
+                paren_depth += 1
+            elif ch == ")":
+                paren_depth = max(0, paren_depth - 1)
+            elif ch == "[":
+                bracket_depth += 1
+            elif ch == "]":
+                bracket_depth = max(0, bracket_depth - 1)
+            elif angle_depth == 0 and paren_depth == 0 and bracket_depth == 0:
+                if ch == "{":
+                    brace_open = idx
+                    break
+                if ch == ";":
+                    break
+                if (
+                    cleaned[idx : idx + 3] == "for"
+                    and (idx == 0 or not (cleaned[idx - 1].isalnum() or cleaned[idx - 1] == "_"))
+                    and (idx + 3 >= n or not (cleaned[idx + 3].isalnum() or cleaned[idx + 3] == "_"))
+                ):
+                    has_for_keyword = True
+            idx += 1
+        if has_for_keyword and brace_open != -1:
+            brace_close = find_matching_delimiter(cleaned, brace_open, "{", "}")
+            if brace_close != -1:
+                spans.append((brace_open, brace_close))
     return spans
 
 
@@ -82,7 +117,6 @@ def _parse_rust_params(
         if re.match(r"^(?:&(?:'[a-z_]+\s+)?(?:mut\s+)?|mut\s+)?self\b", segment):
             continue
         line = _line_number(cleaned, param_start_offset + seg_offset)
-        # Strip attributes like #[allow(...)]
         segment = re.sub(r"^(?:#\[[^\]]*\]\s*)+", "", segment)
         if ":" not in segment:
             continue
@@ -118,8 +152,8 @@ def _parse_rust_params(
 
 
 def extract_rust_symbols(source: str) -> ExtractedSymbols:
-    without_tests = strip_rust_inline_tests(source)
-    cleaned = strip_c_style_comments_and_strings(without_tests, language="rust")
+    stripped = strip_rust(source)
+    cleaned = strip_rust_inline_tests(stripped)
     trait_impl_spans = _find_trait_impl_spans(cleaned)
 
     types: list[TypeDecl] = []
@@ -139,7 +173,9 @@ def extract_rust_symbols(source: str) -> ExtractedSymbols:
         attrs = match.group(1) or ""
         vis = match.group(2) or ""
         fn_name = match.group(3)
-        open_paren = match.end() - 1
+        open_paren = skip_optional_generics(cleaned, match.end())
+        if open_paren >= len(cleaned) or cleaned[open_paren] != "(":
+            continue
         close_paren = find_matching_delimiter(cleaned, open_paren, "(", ")")
         if close_paren == -1:
             continue

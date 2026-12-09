@@ -44,6 +44,7 @@ Select the mode that matches the user's request:
    - `--base <ref>` (audit files changed relative to a git base ref such as `origin/main` for CI PR checks)
    - `--ts-casing auto|kebab|pascal` (`auto` is default: accepts `kebab-case.ts`, dot-role `*.store.ts`, and `PascalCase.ts` for single-type/entity files)
    - `--ignore <pattern>` (repeatable; also auto-reads `.namingignore` in the target root)
+   - `--format md|json` (output Markdown report by default, or structured JSON)
    - `--structural-only` / `--fail-on-structural` (CI gate on deterministic structural defects only)
 2. Inspect flagged candidates and surrounding code semantically. Never treat script warnings as blind errors; verify real domain intent, framework route conventions, package entry points, and local-scope exceptions.
 3. Group findings by severity:

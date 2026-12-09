@@ -33,7 +33,7 @@ class AuditNamingTest(unittest.TestCase):
             (root / "legacy" / "utils.ts").write_text("export const x = 1;\n", encoding="utf-8")
 
             # Valid TS: kebab-case, dot-role, PascalCase type, prose summary function,
-            # nested callback parens with `id`, comments & template strings
+            # nested callback parens with `id`, callback default `=>`, comments & template strings
             (root / "src").mkdir()
             (root / "src" / "auth.store.ts").write_text(
                 "/* export interface FakeData { disableCache: boolean; timeout: number } */\n"
@@ -49,13 +49,14 @@ class AuditNamingTest(unittest.TestCase):
             (root / "src" / "relation-repository.ts").write_text(
                 "export function collectShortcuts(\n"
                 "  relationId: string,\n"
-                "  getEffective: (id: string) => string,\n"
+                "  getEffective: (id: string) => string = (value) => value,\n"
                 ") { return getEffective(relationId); }\n",
                 encoding="utf-8",
             )
 
-            # Valid Vue SFC with <template> containing bool attributes (must not be scanned)
+            # Valid Vue SFC: <template> bools + commented-out <script> block must not be scanned
             (root / "src" / "ArtifactPicker.vue").write_text(
+                "<!-- <script>export interface FakeData { timeout: number }</script> -->\n"
                 "<template><div :hideTitle=\"false\" :disableCache=\"false\" /></template>\n"
                 "<script setup lang=\"ts\">\n"
                 "defineProps<{ titleVisible?: boolean }>();\n"
@@ -63,34 +64,53 @@ class AuditNamingTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            # Framework route files
+            # Framework route files including pages/index.tsx
             (root / "app" / "users" / "[id]").mkdir(parents=True)
             (root / "app" / "users" / "[id]" / "page.tsx").write_text(
                 "export default function Page() {}\n", encoding="utf-8"
             )
+            (root / "pages").mkdir()
+            (root / "pages" / "index.tsx").write_text(
+                "export default function HomePage() {}\n", encoding="utf-8"
+            )
 
-            # Valid Rust: pub(super) internal helpers, external trait impl, inline #[cfg(test)] mod tests
+            # Valid Rust: pub(super), nested-generic trait impl, noun-joining from_a_and_b, inline #[cfg(test)]
             (root / "crates" / "billing").mkdir(parents=True)
             (root / "crates" / "billing" / "reconciliation.rs").write_text(
                 "pub(crate) fn from_id(id: &str) -> &str { id }\n"
+                "pub fn from_sources_and_rendered(source_count: usize) -> usize { source_count }\n"
                 "pub(super) fn settle_and_log(id: i64) -> i64 { id }\n"
-                "impl ExternalClient for BillingClient {\n"
+                "impl<T: Into<Option<String>>> ExternalClient<Vec<T>> for BillingClient<T> {\n"
                 "    fn post(&self, max_size: usize) -> usize { max_size }\n"
                 "}\n"
                 "#[cfg(test)]\n"
+                "#[allow(clippy::unwrap_used)]\n"
                 "mod tests {\n"
+                '    const UNBALANCED: &str = "}}}}{";\n'
                 "    pub struct FakeData { pub disable_cache: bool, pub timeout: u64 }\n"
                 "    pub fn check_and_install(id: &str) {}\n"
                 "}\n",
                 encoding="utf-8",
             )
 
-            # Valid Python: AST keyword-only booleans, private helper, docstrings
+            # Valid Python: keyword-only booleans, local nested closures, private class methods, BDD test names
             (root / "py_pkg").mkdir()
             (root / "py_pkg" / "retry_policy.py").write_text(
                 '"""export interface FakeData { timeout: number }"""\n'
                 "def calculate_backoff_ms(attempt_count: int, *, jitter_enabled: bool = True, strict: bool = False) -> int:\n"
-                "    return attempt_count * 100\n",
+                "    def local_helper(id: str, force: bool, silent: bool) -> int:\n"
+                "        timeout: int = 10\n"
+                "        return timeout\n"
+                "    return attempt_count * 100\n"
+                "class _InternalRunner:\n"
+                "    def check_and_run(self, id: str) -> None:\n"
+                "        pass\n",
+                encoding="utf-8",
+            )
+            (root / "tests").mkdir()
+            (root / "tests" / "test_retry_policy.py").write_text(
+                "def test_backoff_caps_delay_and_preserves_jitter() -> None:\n"
+                "    pass\n",
                 encoding="utf-8",
             )
 
@@ -116,20 +136,22 @@ class AuditNamingTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            # Rust private #[tauri::command] is still a public IPC boundary
+            # Rust private #[tauri::command] + multi-word snake_case compound verb
             (root / "crates" / "ipc").mkdir(parents=True)
             (root / "crates" / "ipc" / "commands.rs").write_text(
                 "#[tauri::command]\n"
-                "async fn archive_and_notify(id: String) {}\n",
+                "async fn save_draft_and_notify(id: String) {}\n",
                 encoding="utf-8",
             )
 
-            # Python AST boundary detection (class suffix + positional bools + untyped numeric)
+            # Python AST boundary detection (class suffix + Optional[bool]/Optional[int] + positional bools)
             (root / "py_service").mkdir()
             (root / "py_service" / "client.py").write_text(
+                "from typing import Optional\n"
                 "class SyncManager:\n"
-                "    pass\n"
-                "def run_sync(workspace_id: str, force: bool, dry_run: bool, timeout: int) -> None:\n"
+                "    timeout: Optional[int] = None\n"
+                "    disable_cache: Optional[bool] = None\n"
+                "def run_sync(workspace_id: str, force: Optional[bool], dry_run: bool) -> None:\n"
                 "    pass\n",
                 encoding="utf-8",
             )
@@ -148,31 +170,32 @@ class AuditNamingTest(unittest.TestCase):
             self.assertIn("untyped-numeric-unit", rule_ids)
             self.assertIn("multi-positional-booleans", rule_ids)
 
-            # Verify Tauri private command was detected as boundary
             tauri_rules = {
                 f["rule_id"] for f in findings if f["path"].endswith("commands.rs")
             }
             self.assertIn("compound-verb-intent", tauri_rules)
             self.assertIn("bare-id-param", tauri_rules)
 
-            # Verify Python AST detections
             py_rules = {
                 f["rule_id"] for f in findings if f["path"].endswith("client.py")
             }
             self.assertIn("vague-exported-suffix", py_rules)
             self.assertIn("multi-positional-booleans", py_rules)
             self.assertIn("untyped-numeric-unit", py_rules)
+            self.assertIn("negative-boolean", py_rules)
 
-    def test_lexical_edge_cases_preserve_exports_and_line_numbers(self) -> None:
+    def test_lexical_and_generic_edge_cases(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
 
-            # TS regex literals containing quotes/backticks and TSX closing tags must not eat exports
+            # TS regex literals, nested template literals with regex inside ${...}, dot-keyword division, nested generics, TSX tags
             (root / "src").mkdir()
             (root / "src" / "parser.ts").write_text(
                 "const FENCE_RE = /^(`{3,}|~{3,})/u;\n"
                 "const QUOTE_RE = /[^\"'`]+/giu;\n"
-                "const ratio = 100 / 2;\n"
+                "const nested = `outer ${items.map((x) => `inner-${x.replace(/\"/g, '')}`).join(',')} tail`;\n"
+                "const ratio = obj.delete / 2 + 100 / 2;\n"
+                "export function parseAndMap<T extends Record<string, Array<number>>>(id: string): T { return {} as T; }\n"
                 "export interface SyncData { timeout: number }\n",
                 encoding="utf-8",
             )
@@ -184,13 +207,14 @@ class AuditNamingTest(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            # Rust string literals with backslash-newline continuations must preserve exact line numbers
+            # Rust: backslash-newline continuations, escaped single-quote char literals '\'', nested generics
             (root / "crates").mkdir()
             (root / "crates" / "prompt.rs").write_text(
                 'const RULES: &str = "\\\n'
                 'line one\\\n'
                 'line two";\n'
-                "\n"
+                "const QUOTE: char = '\\'';\n"
+                "pub fn fetch_and_parse<T: Into<Option<String>>>(id: T) -> Option<String> { id.into() }\n"
                 "pub struct PromptData {\n"
                 "    pub timeout: u64,\n"
                 "}\n",
@@ -201,17 +225,42 @@ class AuditNamingTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
             findings = json.loads(proc.stdout)
 
-            by_file = {}
+            by_file: dict[str, list[tuple[str, int | None]]] = {}
             for finding in findings:
                 by_file.setdefault(Path(finding["path"]).name, []).append(
                     (finding["rule_id"], finding["line"])
                 )
 
-            self.assertIn(("vague-exported-suffix", 4), by_file.get("parser.ts", []))
-            self.assertIn(("untyped-numeric-unit", 4), by_file.get("parser.ts", []))
+            self.assertIn(("compound-verb-intent", 5), by_file.get("parser.ts", []))
+            self.assertIn(("bare-id-param", 5), by_file.get("parser.ts", []))
+            self.assertIn(("vague-exported-suffix", 6), by_file.get("parser.ts", []))
+            self.assertIn(("untyped-numeric-unit", 6), by_file.get("parser.ts", []))
             self.assertIn(("vague-exported-suffix", 4), by_file.get("Panel.tsx", []))
-            self.assertIn(("vague-exported-suffix", 5), by_file.get("prompt.rs", []))
-            self.assertIn(("untyped-numeric-unit", 6), by_file.get("prompt.rs", []))
+            self.assertIn(("compound-verb-intent", 5), by_file.get("prompt.rs", []))
+            self.assertIn(("bare-id-param", 5), by_file.get("prompt.rs", []))
+            self.assertIn(("vague-exported-suffix", 6), by_file.get("prompt.rs", []))
+            self.assertIn(("untyped-numeric-unit", 7), by_file.get("prompt.rs", []))
+
+    def test_single_file_structural_only_and_root_namingignore_inheritance(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-b", "main"], cwd=root, check=True, capture_output=True)
+            (root / ".namingignore").write_text("src/generated/*\n", encoding="utf-8")
+            (root / "src" / "generated").mkdir(parents=True)
+            (root / "src" / "generated" / "utils.ts").write_text("export const x = 1;\n", encoding="utf-8")
+
+            # Auditing ./src must inherit root .namingignore
+            proc_sub = run_auditor(root / "src", "--fail-on-structural")
+            self.assertEqual(proc_sub.returncode, 0, msg=proc_sub.stdout)
+            self.assertEqual(json.loads(proc_sub.stdout), [])
+
+            # Single-file --structural-only must filter REVIEW findings
+            panel = root / "GatewaySnippetsPanel.vue"
+            panel.write_text("<script setup lang=\"ts\"></script>\n", encoding="utf-8")
+            self.assertEqual(len(json.loads(run_auditor(panel).stdout)), 1)
+            proc_structural = run_auditor(panel, "--structural-only", "--fail-on-structural")
+            self.assertEqual(proc_structural.returncode, 0)
+            self.assertEqual(json.loads(proc_structural.stdout), [])
 
     def test_base_ref_pr_diff_mode(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

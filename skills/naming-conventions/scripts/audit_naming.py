@@ -111,32 +111,33 @@ def walk_target(target: Path, options: AuditOptions) -> list[AuditFinding]:
         findings.extend(audit_filename(target, stem, ext, target.name, options.ts_casing))
         if options.include_review:
             findings.extend(audit_source_file(target, target.name))
-        return findings
-
-    for current_root, dir_names, _ in os.walk(target):
-        root_path = Path(current_root)
-        kept_dirs: list[str] = []
-        for d in dir_names:
-            rel_dir = str((root_path / d).relative_to(target))
-            if not d.startswith(".") and not is_ignored_path(d, rel_dir, options.ignore_patterns):
-                kept_dirs.append(d)
-        dir_names[:] = kept_dirs
-
-        findings.extend(
-            audit_directory_entries(
-                root_path, target, options.ts_casing, options.ignore_patterns
-            )
-        )
-
-        if options.include_review:
-            for entry in sorted(root_path.iterdir(), key=lambda p: p.name.lower()):
-                rel = str(entry.relative_to(target))
-                if (
-                    entry.is_file()
-                    and entry.suffix.lower() in SOURCE_EXTENSIONS
-                    and not is_ignored_path(entry.name, rel, options.ignore_patterns)
+    else:
+        for current_root, dir_names, _ in os.walk(target):
+            root_path = Path(current_root)
+            kept_dirs: list[str] = []
+            for d in dir_names:
+                rel_dir = str((root_path / d).relative_to(target))
+                if not d.startswith(".") and not is_ignored_path(
+                    d, rel_dir, options.ignore_patterns
                 ):
-                    findings.extend(audit_source_file(entry, rel))
+                    kept_dirs.append(d)
+            dir_names[:] = kept_dirs
+
+            findings.extend(
+                audit_directory_entries(
+                    root_path, target, options.ts_casing, options.ignore_patterns
+                )
+            )
+
+            if options.include_review:
+                for entry in sorted(root_path.iterdir(), key=lambda p: p.name.lower()):
+                    rel = str(entry.relative_to(target))
+                    if (
+                        entry.is_file()
+                        and entry.suffix.lower() in SOURCE_EXTENSIONS
+                        and not is_ignored_path(entry.name, rel, options.ignore_patterns)
+                    ):
+                        findings.extend(audit_source_file(entry, rel))
 
     if not options.include_review:
         findings = [f for f in findings if f.severity == "STRUCTURAL"]

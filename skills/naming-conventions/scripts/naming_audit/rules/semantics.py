@@ -10,8 +10,9 @@ VAGUE_TYPE_SUFFIX_RE = re.compile(
     r"^[A-Za-z_][A-Za-z0-9_]*?(?:Card|Box|Widget|Panel|Manager|Detail|Details|Data|Entry|Record|Info|Summary|Service)$"
 )
 COMPOUND_VERB_NAME_RE = re.compile(
-    r"^(?:[a-z][a-z0-9]*_and_[a-z0-9_]+|[a-z][A-Za-z0-9]*And[A-Z][A-Za-z0-9]*)$"
+    r"^(?:[a-z][a-z0-9_]*_and_[a-z0-9_]+|[a-z][A-Za-z0-9]*And[A-Z][A-Za-z0-9]*)$"
 )
+NON_ACTION_AND_PREFIXES = ("from_", "with_", "between_", "from", "with", "between")
 NEGATIVE_BOOL_NAME_RE = re.compile(
     r"^(?:isNot[A-Z][A-Za-z0-9]*|is_not_[a-z0-9_]+|"
     r"disable[A-Z][A-Za-z0-9]*|disable_[a-z0-9_]+|"
@@ -35,6 +36,17 @@ EXEMPT_DOMAIN_SYMBOLS = frozenset(
     }
 )
 EXEMPT_NEG_BOOLS = frozenset({"noOp", "noop", "no_op", "noWrap", "noValidate"})
+
+
+def _is_non_action_and_name(name: str) -> bool:
+    """Return True for constructors/prepositions where 'and' joins nouns (e.g. from_a_and_b)."""
+    for prefix in ("from_", "with_", "between_"):
+        if name.startswith(prefix):
+            return True
+    for prefix in ("from", "with", "between"):
+        if name.startswith(prefix) and len(name) > len(prefix) and name[len(prefix)].isupper():
+            return True
+    return False
 
 
 def audit_semantics(
@@ -67,10 +79,10 @@ def audit_semantics(
 
     # 2. Function-level rules (compound verbs, bare id, multi positional booleans, boundary params)
     for func in symbols.functions:
-        if func.is_external_trait_impl:
+        if in_tests or func.is_external_trait_impl or not func.is_boundary:
             continue
 
-        if func.is_boundary and COMPOUND_VERB_NAME_RE.match(func.name):
+        if COMPOUND_VERB_NAME_RE.match(func.name) and not _is_non_action_and_name(func.name):
             findings.append(
                 AuditFinding(
                     severity="REVIEW",
@@ -83,9 +95,6 @@ def audit_semantics(
                     ),
                 )
             )
-
-        if in_tests or not func.is_boundary:
-            continue
 
         if not (func.name.endswith("_id") or func.name.endswith("Id")):
             for param in func.params:

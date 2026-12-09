@@ -44,6 +44,7 @@ FRAMEWORK_ROUTE_FILES = frozenset(
         "_error.tsx",
         "_layout.tsx",
         "index.vue",
+        "index.tsx",
     }
 )
 
@@ -78,10 +79,15 @@ def audit_filename(
     lower_stem = stem.lower()
     normalized_rel = rel_path.replace(os.sep, "/")
 
-    if file_path.name == "index.ts":
-        is_package_entry = normalized_rel in ("index.ts", "src/index.ts") or normalized_rel.endswith(
-            "/src/index.ts"
-        )
+    if file_path.name in ("index.ts", "index.tsx") and not is_framework_route_file(
+        rel_path, file_path.name
+    ):
+        is_package_entry = normalized_rel in (
+            "index.ts",
+            "index.tsx",
+            "src/index.ts",
+            "src/index.tsx",
+        ) or normalized_rel.endswith(("/src/index.ts", "/src/index.tsx"))
         findings.append(
             AuditFinding(
                 severity="REVIEW" if is_package_entry else "STRUCTURAL",
@@ -89,9 +95,9 @@ def audit_filename(
                 path=rel_path,
                 line=None,
                 message=(
-                    "Verify whether 'index.ts' is an intentional package entry point; otherwise import named owners directly."
+                    f"Verify whether '{file_path.name}' is an intentional package entry point; otherwise import named owners directly."
                     if is_package_entry
-                    else "Avoid feature 'index.ts' barrel files; import named owners directly."
+                    else f"Avoid feature '{file_path.name}' barrel files; import named owners directly."
                 ),
             )
         )

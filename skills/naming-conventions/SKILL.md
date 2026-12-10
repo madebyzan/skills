@@ -19,7 +19,7 @@ Load only the references relevant to the current task to keep context focused:
 
 | Task Context | Reference to Load |
 | --- | --- |
-| Choosing or auditing operation verbs (lifecycle, async, read, sync, persistence) | `references/verb-lexicon.md` |
+| Choosing or auditing operation verbs (lifecycle, async, read, sync, persistence, history) | `references/verb-lexicon.md` |
 | APIs, RPC/IPC, wire casing, events, handlers, errors, units/time/currency, DB/env/flags/metrics | `references/api-events-data.md` |
 | TypeScript, JavaScript, Vue, React (components, composables/hooks, tokens, i18n, routes, tests) | `references/typescript-frontend.md` |
 | Rust modules, RFC 430, conversion prefixes (`as_`/`to_`/`into_`), CQS, tests | `references/rust.md` |
@@ -49,7 +49,7 @@ Select the mode that matches the user's request:
 2. Inspect flagged candidates and surrounding code semantically. Never treat script warnings as blind errors; verify real domain intent, framework route conventions, package entry points, and local-scope exceptions.
 3. Group findings by severity:
    - **P0 (Contract or Semantic Defect)**: Misleading verbs, `_and_` compound intents, negative booleans causing double-negation risk, bare `id` on public commands, missing units on numeric fields, or stem collisions.
-   - **P1 (Ownership or Smell)**: Vague suffixes (`*Card`, `*Data`, `*Detail`, `*Manager`), catch-all modules (`utils`, `common`, feature `index.ts`, `types/`), boolean soup that should be a state union.
+   - **P1 (Ownership or Smell)**: Vague suffixes (`*Card`, `*Data`, `*Detail`, `*Manager`), bare `items` at domain boundaries, mixed-state `*Metrics` grab-bags, catch-all modules (`utils`, `common`, feature `index.ts`, `types/`), boolean soup that should be a state union.
    - **P2 (Consistency Polish)**: Acronym casing inconsistencies, minor test-name clarity, or redundant parent-path repetition.
 4. For each finding, report: `Current -> Proposed`, concise reason, and contract impact (`local-only` vs. `breaking wire/IPC/DB`).
 
@@ -70,9 +70,11 @@ Never swap one vague suffix for another (for example, changing `Card` to `Panel`
 | Smell / Avoid | Why It Fails | Name This Instead |
 | --- | --- | --- |
 | `Card`, `Box`, `Widget`, `Panel`, `Manager`, `List`, `Row` (as component identity) | Names visual shape or vague control instead of responsibility | Actual interaction or info: `ArtifactPicker`, `VisualAnalysis`, `ConnectionConfiguration` |
-| `result`, `*Data`, `*Application`, `Entry`, `Record` | Hides what the payload represents | Concrete role: `Receipt`, `Observation`, `Projection`, `Revision`, `ArchiveMember` |
+| `result`, `*Data`, `*Application`, `Entry`, `*Record` (noun suffix) | Hides what the payload represents (`record*` as a verb is valid for facts/history) | Concrete role: `Receipt`, `Observation`, `Projection`, `Revision`, `ArchiveMember` |
 | `detail`, `details`, `*Detail*`, `*Details*` | Ambiguous filler for settings, policies, or messages | Actual content: `PreviewPolicy`, `TextureSettings`, `statusMessage`, `diagnosticText` |
-| `Summary` (on arbitrary reduced DTOs) | Implies prose summarization | Purpose-based read model: `RunObservation`, `UsageMetrics` |
+| `items` (at domain boundaries: stores, composables, DTOs, feature components) | Hides what collection is held once separated from its type annotation | Domain plural noun: `annotations`, `relatedNodes`, `auditEvents`, `slashCommands` (generic UI primitives like `UiDropdownMenu` / `VirtualList<T>` are exempt) |
+| `*Metrics` (when holding non-measurement state, IDs, or capability flags) | Invites unrelated state into a measurement type and collides with telemetry | Pure measurements only (`UsageMetrics`, `TextMetrics`); otherwise `*Bounds`, `*Counts`, `*Snapshot`, or `*Observation` |
+| `Summary` (on arbitrary reduced DTOs) | Implies prose summarization | Purpose-based read model: `RunObservation`, `UsageMetrics`, `SelectionSnapshot` |
 | `metadata` (for arbitrary blobs) | Becomes an untyped junk drawer | Descriptive attributes only; otherwise name the concrete payload |
 | `core-*`, `base-*`, `common-*`, `utils` | Catch-all buckets that obscure ownership | Concrete boundary: `scalar-schema`, `content-schema`, or move to real owner |
 | `index.ts` (feature barrel), `types/`, `*-types.ts`, `*-service.ts` | Hides ownership, creates barrels or type dumps | Import named owners directly; use concrete role names (package root `src/index.ts` is exempt) |
@@ -81,7 +83,7 @@ Never swap one vague suffix for another (for example, changing `Card` to `Panel`
 ### 2. Core Semantic Principles
 
 - **One intent, one verb**: Ban `_and_` compounds (`check_and_install` -> `install_update` if checking is intrinsic, or split into two commands).
-- **Distinct destructive and async verbs**: Keep `delete` / `remove` / `trash`+`restore` / `revoke` separate; keep `cancel` / `stop` / `fail` separate.
+- **Distinct destructive, async, and recording verbs**: Keep `delete` / `remove` / `trash`+`restore` / `revoke` separate; keep `cancel` / `stop` / `fail` separate; keep `record` (business fact/history) / `track` (analytics telemetry) / `log` (diagnostic logging) / `mark` (state/timestamp flag) separate.
 - **Positive booleans only**: Prefer `cacheEnabled`, `hasItems`, `shouldRetry` over `disableCache`, `isNotEmpty`, `noRetry`. Do not mechanically prefix explicit flags with `is` (`renderingEnabled`, not `isRenderingEnabled`). Replace 3+ mutually exclusive booleans with a state union (`idle | running | succeeded | failed`).
 - **No positional boolean flags across boundaries**: Replace `operation(value, true)` with explicit operations (`copySelection` / `cutSelection`), a union (`"active" | "dormant"`), or named options (`{ preserveTitle: true }`).
 - **Explicit identifiers and units**: Use `<entity>Id` / `<entity>_id` (never bare `id` as a command parameter; `id` is valid inside a semantic entity/input object). Include units on untyped numbers (`timeoutMs`, `maxBytes`, `priceCents`). Distinguish `*At` (timestamp), `*On`/`*Date` (calendar date), and `*DurationMs`.
@@ -100,7 +102,7 @@ Before finalizing any name or rename recommendation, verify:
 
 ## Gotchas
 
-- **Scripts assist review; they never replace it**: `scripts/audit_naming.py` catches deterministic structural flaws and flags review candidates, because regex/token allowlists cannot judge domain semantics.
+- **Scripts assist review; they never replace it**: `scripts/audit_naming.py` catches deterministic structural flaws and flags review candidates, because regex/token allowlists cannot judge domain semantics (such as generic UI `items` vs. domain `items`, or pure numeric `*Metrics` vs. mixed-state grab-bags).
 - **Do not fight healthy repo conventions**: If a codebase consistently uses `PascalCase.ts` for type/class files or dot-roles (`auth.store.ts`), keep it consistent instead of forcing an unnecessary mass rename.
 - **Do not over-expand local names**: Turning `row` into `tableSelectionPreviewRow` inside a 5-line callback harms readability. Enforce strictness at module, component, type, and API boundaries.
 - **Do not create empty layers**: Small features should not pre-create empty `model/`, `contracts/`, `schema/`, or `components/` folders before genuine shared ownership exists.

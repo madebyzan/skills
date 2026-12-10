@@ -25,6 +25,7 @@ Use this lexicon as a semantic reference, not a closed token allowlist. Choose t
 | Lifecycle | Enable or disable a toggleable feature or extension | `enable` / `disable` |
 | Persistence | Write the current state of a record idempotently | `save` |
 | Persistence | Write client-produced bytes under application ownership | `persist` |
+| Persistence | Record a business fact, audit event, or recent-activity history | `record` |
 | Staged work | Create a temporary authorized resource pending completion | `stage` |
 | Staged work | Finalize a staged resource | `commit` |
 | Staged work | Apply a patch or a prepared command | `apply` |
@@ -110,6 +111,11 @@ Keep implementation-level persistence verbs inside storage or local layers; do n
 
 ## Key Disambiguation Rules
 
+- **`record` vs. `track` vs. `log` vs. `mark`**:
+  - Use `record` to persist or append a business fact, audit event, or recent-activity history (`recordSpaceOpened`, `recordAudit`) without implying primary workflow orchestration. Note that `record*` is a clean **verb**, whereas `*Record` as a generic **noun** suffix remains a smell.
+  - Use `track` strictly for product analytics or telemetry instrumentation (`trackCheckoutCompleted`).
+  - Use `log` strictly for technical diagnostic output (`logRequestError`).
+  - Use `mark` for lightweight state-flag or timestamp transitions (`markMessageRead`, `markSpaceOpened` inside a narrow recent-list module).
 - **Getters in Rust vs. IPC**: In-memory Rust attribute getters usually omit `get_` (following Rust API Guidelines and RFC 430). Explicit IPC or RPC read boundaries may retain `get_` because they name a boundary operation rather than an attribute accessor.
 - **`get` vs. `load` at boundaries**: Use `get_<entity>` to read one known identity; use `load_<aggregate>` to assemble durable session state, snapshots, or projections. I/O alone does not dictate the choice.
 - **`availability` vs. `capabilities`**: Use `availability` for read readiness; use `capabilities` for a supported operation set.

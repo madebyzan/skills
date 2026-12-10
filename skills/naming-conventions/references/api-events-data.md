@@ -43,6 +43,14 @@ Never leave untyped numeric fields ambiguous. Encode the unit or scale directly 
 | Calendar Date (no time) | `*Date` / `*On` / `*_date` / `*_on` | `billedOn`, `birthDate`, `effectiveDate` | `billingAt`, `birthTimestamp` |
 | Currency / Ratios | `*Cents`, `*MinorUnits`, `*Bps`, `*Ratio` | `unitPriceCents`, `discountBps`, `taxRateRatio` | `price`, `discount`, `tax` |
 
+## Measurement Types vs. Derived State (`*Metrics`, `*Bounds`, `*Snapshot`)
+
+Reserve `*Metrics` strictly for **pure quantitative measurements** (counts, dimensions, timings, usage figures such as `UsageMetrics` or `TextMetrics`) so types do not silently turn into mixed-state grab-bags:
+
+- **Geometry / layout dimensions only**: Prefer `*Bounds` or `*Geometry` (`SelectionBounds`, `ViewportBounds`).
+- **Numeric counts only**: Prefer `*Counts` (`SelectionCounts`, `UnreadCounts`).
+- **Mixed counts, entity IDs, flags, or derived capabilities**: Prefer `*Snapshot`, `*Observation`, or `*Projection` (`SelectionSnapshot`, `RunObservation`).
+
 ## State Machines Over Boolean Soup
 
 When 2+ boolean flags represent mutually exclusive lifecycle states, replace them with a single explicit state union or enum:

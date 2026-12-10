@@ -85,3 +85,21 @@ src/features/search/schema/query.ts
 - **Before**: `src/scenes.rs` alongside `src/scenes/validation.rs`
 - **After**: `src/scenes/mod.rs` alongside `src/scenes/validation.rs`
 - **Why**: A file and directory must never share the same stem; moving the entry into `mod.rs` keeps module ownership unambiguous.
+
+## 9. History / Telemetry / Logging Verb Separation (`record` vs. `track` vs. `log`)
+
+- **Before**: `trackSpaceOpened(spaceId)` (actually updates recent-spaces history), `handleAudit(event)`
+- **After**: `recordSpaceOpened(spaceId)`, `recordAudit(event)` (while keeping `trackOnboardingCompleted` for analytics and `logGatewayWarning` for diagnostics)
+- **Why**: `record` clearly signals persisting a business fact or history entry without conflating it with analytics telemetry (`track`) or technical logging (`log`).
+
+## 10. Domain `items` -> Concrete Plural Nouns (Keep `items` Only in Generic Primitives)
+
+- **Before**: `const items = computed(...)` inside `SpaceRelatedContent.vue`, `return { items }` from `useSpreadsheetAnnotations()`
+- **After**: `const relatedNodes = computed(...)`, `return { annotations }` — while keeping `:items="menuItems"` on domain-agnostic `UiDropdownMenu.vue` and `UiOutlineRail.vue`
+- **Why**: Generic UI primitives cannot know the domain entity, so `items` fits there; business modules should remain self-explanatory without hovering for types.
+
+## 11. Mixed-State `*Metrics` -> Narrower Domain Role
+
+- **Before**: `interface SelectionMetrics { selectedIds: string[]; count: number; bounds: Rect; canGroup: boolean; }`
+- **After**: `SelectionSnapshot` (for mixed state + capabilities), `SelectionBounds` (for pure geometry), or `TextMetrics` (for pure numeric counts like words/characters/lines)
+- **Why**: Keeping `*Metrics` strictly for pure quantitative measurements prevents types from quietly accumulating unrelated IDs and boolean flags.

@@ -58,6 +58,16 @@ class AuditNamingTest(unittest.TestCase):
                 "export function normalizeWorkspaceTitle(title: string): string { return title.trim(); }\n",
                 encoding="utf-8",
             )
+            (root / "src" / "WorkspaceModel.ts").write_text(
+                "export interface WorkspaceBounds { widthPx: number }\n"
+                "export const DEFAULT_WORKSPACE_BOUNDS: WorkspaceBounds = { widthPx: 960 };\n",
+                encoding="utf-8",
+            )
+            (root / "src" / "workspace.model.ts").write_text(
+                "export interface WorkspaceTab { tabId: string }\n"
+                "export function isPinnedTab(tab: WorkspaceTab): boolean { return Boolean(tab.tabId); }\n",
+                encoding="utf-8",
+            )
 
             # Valid Vue SFC: <template> bools + commented-out <script> block must not be scanned
             (root / "src" / "ArtifactPicker.vue").write_text(
@@ -129,12 +139,22 @@ class AuditNamingTest(unittest.TestCase):
             root = Path(tmp)
             (root / "features" / "billing" / "types").mkdir(parents=True)
             (root / "features" / "billing" / "index.ts").write_text("export {};\n", encoding="utf-8")
-            (root / "features" / "billing" / "table-geometry-model.ts").write_text(
+            pure_type_body = (
                 "// export const commentedOut = true;\n"
                 "export interface TableBounds { left: number; top: number }\n"
-                "export type TableAxis = 'row' | 'col';\n",
-                encoding="utf-8",
+                "export type TableAxis = 'row' | 'col';\n"
             )
+            for filename in (
+                "table-geometry-model.ts",
+                "TableGeometryModel.ts",
+                "table.model.ts",
+                "table_model.ts",
+                "model.ts",
+                "models.ts",
+            ):
+                (root / "features" / "billing" / filename).write_text(
+                    pure_type_body, encoding="utf-8"
+                )
             (root / "features" / "billing" / "schema").mkdir(parents=True)
             (root / "features" / "billing" / "schema" / "invoice-schema.ts").write_text(
                 "export interface InvoiceDetail { disableCache: boolean; skipZeroRows: boolean; timeout: number }\n"
@@ -182,6 +202,21 @@ class AuditNamingTest(unittest.TestCase):
             self.assertIn("bare-id-param", rule_ids)
             self.assertIn("untyped-numeric-unit", rule_ids)
             self.assertIn("multi-positional-booleans", rule_ids)
+
+            pure_model_files = {
+                Path(f["path"]).name for f in findings if f["rule_id"] == "pure-type-model-file"
+            }
+            self.assertEqual(
+                pure_model_files,
+                {
+                    "table-geometry-model.ts",
+                    "TableGeometryModel.ts",
+                    "table.model.ts",
+                    "table_model.ts",
+                    "model.ts",
+                    "models.ts",
+                },
+            )
 
             tauri_rules = {
                 f["rule_id"] for f in findings if f["path"].endswith("commands.rs")

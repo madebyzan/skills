@@ -19,12 +19,15 @@ from naming_audit.preprocess import strip_typescript
 KEBAB_DOT_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$")
 PASCAL_CASE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 SNAKE_CASE_RE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
+STEM_TOKEN_RE = re.compile(r"[A-Z]+(?=[A-Z][a-z]|\d|$)|[A-Z]?[a-z]+|\d+")
 
 CATCHALL_FILE_STEMS = frozenset(
     {"utils", "util", "helpers", "helper", "common", "misc", "shared"}
 )
 CATCHALL_DIR_NAMES = frozenset({"types", "utils", "common", "helpers", "misc"})
 CATCHALL_PREFIXES = ("core-", "base-", "common-", "core_", "base_", "common_")
+MODEL_ROLE_TOKENS = frozenset({"model", "models"})
+DISCOURAGED_TS_ROLE_TOKENS = frozenset({"types", "service"})
 
 ROUTE_DIR_NAMES = frozenset({"pages", "app", "routes"})
 FRAMEWORK_ROUTE_FILES = frozenset(
@@ -56,6 +59,11 @@ TS_RUNTIME_VALUE_RE = re.compile(
     r"^\s*(?:export\s+(?:default\s+)?)?(?:(?:async\s+)?(?:function|const|let|var|class|enum)\b|default\s+(?!interface\b|type\b))",
     re.MULTILINE,
 )
+
+
+def split_stem_tokens(stem: str) -> list[str]:
+    """Split a filename stem across kebab-case, snake_case, dot.role, and PascalCase/camelCase."""
+    return [token.lower() for token in STEM_TOKEN_RE.findall(stem)]
 
 
 def is_pure_type_ts_file(file_path: Path) -> bool:
@@ -92,6 +100,8 @@ def audit_filename(
     findings: list[AuditFinding] = []
     parent_name = file_path.parent.name
     lower_stem = stem.lower()
+    stem_tokens = split_stem_tokens(stem)
+    role_token = stem_tokens[-1] if stem_tokens else ""
     normalized_rel = rel_path.replace(os.sep, "/")
 
     if file_path.name in ("index.ts", "index.tsx") and not is_framework_route_file(
@@ -135,7 +145,7 @@ def audit_filename(
         )
 
     if ext in (".ts", ".tsx"):
-        if lower_stem.endswith("-database"):
+        if role_token == "database":
             findings.append(
                 AuditFinding(
                     severity="STRUCTURAL",
@@ -143,12 +153,12 @@ def audit_filename(
                     path=rel_path,
                     line=None,
                     message=(
-                        f"Frontend file '{file_path.name}' uses '-database'; "
+                        f"Frontend file '{file_path.name}' uses the 'database' role; "
                         "frontend layers should not imply direct database authority."
                     ),
                 )
             )
-        elif lower_stem.endswith("-types") or lower_stem.endswith("-service"):
+        elif role_token in DISCOURAGED_TS_ROLE_TOKENS:
             findings.append(
                 AuditFinding(
                     severity="REVIEW",
@@ -156,13 +166,13 @@ def audit_filename(
                     path=rel_path,
                     line=None,
                     message=(
-                        f"Filename '{file_path.name}' ends with '-types' or '-service'; "
+                        f"Filename '{file_path.name}' uses the '{role_token}' role; "
                         "verify it is a real domain noun (like 'object-types') rather than a generic dump."
                     ),
                 )
             )
         elif (
-            (lower_stem.endswith("-model") or lower_stem.endswith("-models"))
+            role_token in MODEL_ROLE_TOKENS
             and not is_test_path(rel_path, file_path.name)
             and is_pure_type_ts_file(file_path)
         ):
@@ -173,23 +183,21 @@ def audit_filename(
                     path=rel_path,
                     line=None,
                     message=(
-                        f"Filename '{file_path.name}' uses '-model(s)' but contains only static types; "
+                        f"Filename '{file_path.name}' uses the '{role_token}' role but contains only static types; "
                         "co-locate types with their owning module, split by responsibility, "
-                        "or reserve '-model.ts' for shared domain structures paired with pure runtime model logic."
+                        "or reserve the 'model' role for shared domain structures paired with pure runtime model logic."
                     ),
                 )
             )
 
-    if parent_name == "schema" and (
-        lower_stem.endswith("-schema") or lower_stem.endswith("_schema")
-    ):
+    if parent_name == "schema" and role_token == "schema":
         findings.append(
             AuditFinding(
                 severity="STRUCTURAL",
                 rule_id="redundant-schema-suffix",
                 path=rel_path,
                 line=None,
-                message=f"Do not repeat '-schema'/'_schema' inside 'schema/' ({file_path.name}).",
+                message=f"Do not repeat the 'schema' role inside 'schema/' ({file_path.name}).",
             )
         )
 

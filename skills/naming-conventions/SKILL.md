@@ -49,7 +49,7 @@ Select the mode that matches the user's request:
 2. Inspect flagged candidates and surrounding code semantically. Never treat script warnings as blind errors; verify real domain intent, framework route conventions, package entry points, and local-scope exceptions.
 3. Group findings by severity:
    - **P0 (Contract or Semantic Defect)**: Misleading verbs, `_and_` compound intents, negative booleans causing double-negation risk, bare `id` on public commands, missing units on numeric fields, or stem collisions.
-   - **P1 (Ownership or Smell)**: Vague suffixes (`*Card`, `*Data`, `*Detail`, `*Manager`), bare `items` at domain boundaries, mixed-state `*Metrics` grab-bags, catch-all modules (`utils`, `common`, feature `index.ts`, `types/`), boolean soup that should be a state union.
+   - **P1 (Ownership or Smell)**: Vague suffixes (`*Card`, `*Data`, `*Detail`, `*Manager`), bare `items` at domain boundaries, mixed-state `*Metrics` grab-bags, catch-all modules (`utils`, `common`, feature `index.ts`, `types/`, pure-type `*-model(s).ts`), boolean soup that should be a state union.
    - **P2 (Consistency Polish)**: Acronym casing inconsistencies, minor test-name clarity, or redundant parent-path repetition.
 4. For each finding, report: `Current -> Proposed`, concise reason, and contract impact (`local-only` vs. `breaking wire/IPC/DB`).
 
@@ -65,7 +65,7 @@ When a rename touches serialized JSON, IPC/RPC commands, database columns, or pu
 
 ### 1. Eliminate Vague Smells
 
-Never swap one vague suffix for another (for example, changing `Card` to `Panel` or `Data` to `Info`) just to pass review.
+Never swap one vague suffix for another (for example, changing `Card` to `Panel`, `Data` to `Info`, or a pure-type `*-types.ts` to `*-model.ts`) just to pass review.
 
 | Smell / Avoid | Why It Fails | Name This Instead |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ Never swap one vague suffix for another (for example, changing `Card` to `Panel`
 | `Summary` (on arbitrary reduced DTOs) | Implies prose summarization | Purpose-based read model: `RunObservation`, `UsageMetrics`, `SelectionSnapshot` |
 | `metadata` (for arbitrary blobs) | Becomes an untyped junk drawer | Descriptive attributes only; otherwise name the concrete payload |
 | `core-*`, `base-*`, `common-*`, `utils` | Catch-all buckets that obscure ownership | Concrete boundary: `scalar-schema`, `content-schema`, or move to real owner |
-| `index.ts` (feature barrel), `types/`, `*-types.ts`, `*-service.ts` | Hides ownership, creates barrels or type dumps | Import named owners directly; use concrete role names (package root `src/index.ts` is exempt) |
+| `index.ts` (feature barrel), `types/`, `*-types.ts`, pure-type `*-model(s).ts`, `*-service.ts` | Hides ownership, creates barrels, or disguises a type dump as a model | Import named owners directly; co-locate types with their owner, split by responsibility, or reserve `*-model.ts` for shared domain structures paired with pure runtime model logic (package root `src/index.ts` is exempt) |
 | `native` (as code prefix in single-product apps) | Separates nothing | Actual mechanism: `rust`, `webview`, `system`, `menu` |
 
 ### 2. Core Semantic Principles
@@ -103,6 +103,7 @@ Before finalizing any name or rename recommendation, verify:
 ## Gotchas
 
 - **Scripts assist review; they never replace it**: `scripts/audit_naming.py` catches deterministic structural flaws and flags review candidates, because regex/token allowlists cannot judge domain semantics (such as generic UI `items` vs. domain `items`, or pure numeric `*Metrics` vs. mixed-state grab-bags).
+- **Do not rename `*-types.ts` into a pure-type `*-model.ts`**: Swapping `-types` to `-model` without genuine domain invariants or pure runtime logic only disguises a type dump. Co-locate types with their single owner, split oversized modules by responsibility, or name cross-owner static interfaces after their concrete role.
 - **Do not fight healthy repo conventions**: If a codebase consistently uses `PascalCase.ts` for type/class files or dot-roles (`auth.store.ts`), keep it consistent instead of forcing an unnecessary mass rename.
 - **Do not over-expand local names**: Turning `row` into `tableSelectionPreviewRow` inside a 5-line callback harms readability. Enforce strictness at module, component, type, and API boundaries.
 - **Do not create empty layers**: Small features should not pre-create empty `model/`, `contracts/`, `schema/`, or `components/` folders before genuine shared ownership exists.

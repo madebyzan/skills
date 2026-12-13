@@ -29,9 +29,10 @@ Apply a boundary suffix only when the module actually owns that lifecycle or res
 - `*-controller.ts`: UI lifecycle and multi-primitive orchestration.
 - `*-actions.ts`: User or domain actions over one state owner.
 - `schema/<subject>.ts`: Standalone runtime validation schema (Zod, Valibot, etc.) and its inferred types. Do not repeat `-schema` inside `schema/`. Keep single-operation IO schemas private beside their IO owner.
+- `*-model.ts`: Shared domain data structures paired with pure runtime model logic (constructors, normalizers, invariants, predicates, or pure projections). Never use `*-model.ts` or `*-models.ts` for a static type-only file as a workaround for banning `*-types.ts`.
 - `*-presentation.ts`: Pure domain-to-view-model transforms.
 - `*-runtime.ts`: Resources and lifecycle scoped to the current process/session.
-- **Static type-only files**: Name after the concrete role (`search-match.ts` / `SearchMatch.ts`, `audio-recorder-options.ts`). Avoid `types/` catch-all directories or `*-types.ts` dumps.
+- **Static type-only files**: Prefer co-locating types with their owning module or splitting an oversized module by runtime responsibility. When a standalone static type file is genuinely shared across independent owners, name it after its concrete role (`search-match.ts` / `SearchMatch.ts`, `audio-recorder-options.ts`). Avoid `types/` catch-all directories, `*-types.ts` dumps, and pure-type `*-model(s).ts` files.
 - **Avoid `*-service.ts` and `*-database.ts`**: Prefer concrete domain nouns or the suffixes above; frontend/WebView layers should not imply direct database authority.
 - **Avoid feature `index.ts` barrels**: Import functions and types directly from their defining modules. Adapters, stores, schemas, and projections must not re-export another module's declarations. (Package-root entry points such as `packages/foo/src/index.ts` are valid public API entries.)
 

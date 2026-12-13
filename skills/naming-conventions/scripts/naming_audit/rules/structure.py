@@ -14,6 +14,7 @@ from naming_audit.discovery import (
     strip_known_suffix,
 )
 from naming_audit.models import AuditFinding
+from naming_audit.preprocess import strip_typescript
 
 KEBAB_DOT_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$")
 PASCAL_CASE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
@@ -51,6 +52,20 @@ FRAMEWORK_ROUTE_FILES = frozenset(
 VAGUE_COMPONENT_FILENAME_RE = re.compile(
     r"^[A-Z][A-Za-z0-9]+(?:Card|Box|Widget|Panel|Manager|Detail|Details)$"
 )
+TS_RUNTIME_VALUE_RE = re.compile(
+    r"^\s*(?:export\s+(?:default\s+)?)?(?:(?:async\s+)?(?:function|const|let|var|class|enum)\b|default\s+(?!interface\b|type\b))",
+    re.MULTILINE,
+)
+
+
+def is_pure_type_ts_file(file_path: Path) -> bool:
+    """Return True when a non-empty TS/TSX file declares only static types and no runtime values."""
+    try:
+        source = file_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+    stripped = strip_typescript(source)
+    return bool(stripped.strip()) and not TS_RUNTIME_VALUE_RE.search(stripped)
 
 
 def is_framework_route_file(rel_path: str, filename: str) -> bool:
@@ -143,6 +158,24 @@ def audit_filename(
                     message=(
                         f"Filename '{file_path.name}' ends with '-types' or '-service'; "
                         "verify it is a real domain noun (like 'object-types') rather than a generic dump."
+                    ),
+                )
+            )
+        elif (
+            (lower_stem.endswith("-model") or lower_stem.endswith("-models"))
+            and not is_test_path(rel_path, file_path.name)
+            and is_pure_type_ts_file(file_path)
+        ):
+            findings.append(
+                AuditFinding(
+                    severity="STRUCTURAL",
+                    rule_id="pure-type-model-file",
+                    path=rel_path,
+                    line=None,
+                    message=(
+                        f"Filename '{file_path.name}' uses '-model(s)' but contains only static types; "
+                        "co-locate types with their owning module, split by responsibility, "
+                        "or reserve '-model.ts' for shared domain structures paired with pure runtime model logic."
                     ),
                 )
             )

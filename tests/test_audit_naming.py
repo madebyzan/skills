@@ -53,6 +53,11 @@ class AuditNamingTest(unittest.TestCase):
                 ") { return getEffective(relationId); }\n",
                 encoding="utf-8",
             )
+            (root / "src" / "workspace-model.ts").write_text(
+                "export interface WorkspaceSnapshot { workspaceId: string }\n"
+                "export function normalizeWorkspaceTitle(title: string): string { return title.trim(); }\n",
+                encoding="utf-8",
+            )
 
             # Valid Vue SFC: <template> bools + commented-out <script> block must not be scanned
             (root / "src" / "ArtifactPicker.vue").write_text(
@@ -124,6 +129,12 @@ class AuditNamingTest(unittest.TestCase):
             root = Path(tmp)
             (root / "features" / "billing" / "types").mkdir(parents=True)
             (root / "features" / "billing" / "index.ts").write_text("export {};\n", encoding="utf-8")
+            (root / "features" / "billing" / "table-geometry-model.ts").write_text(
+                "// export const commentedOut = true;\n"
+                "export interface TableBounds { left: number; top: number }\n"
+                "export type TableAxis = 'row' | 'col';\n",
+                encoding="utf-8",
+            )
             (root / "features" / "billing" / "schema").mkdir(parents=True)
             (root / "features" / "billing" / "schema" / "invoice-schema.ts").write_text(
                 "export interface InvoiceDetail { disableCache: boolean; skipZeroRows: boolean; timeout: number }\n"
@@ -163,6 +174,7 @@ class AuditNamingTest(unittest.TestCase):
             rule_ids = {f["rule_id"] for f in findings}
             self.assertIn("catchall-directory", rule_ids)
             self.assertIn("no-index-barrel", rule_ids)
+            self.assertIn("pure-type-model-file", rule_ids)
             self.assertIn("redundant-schema-suffix", rule_ids)
             self.assertIn("vague-exported-suffix", rule_ids)
             self.assertIn("negative-boolean", rule_ids)

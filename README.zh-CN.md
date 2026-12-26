@@ -5,7 +5,7 @@
 
 [English](./README.md) | 简体中文
 
-个人开源的生产级 [Agent Skills](https://agentskills.io) 合集，聚焦 TypeScript、Vue/React、Rust、Python 等软件工程日常工作流。
+个人开源的生产级 [Agent Skills](https://agentskills.io) 合集，聚焦 TypeScript、Vue/React、Rust、Python、技术架构绘图等软件工程日常工作流。
 
 ## 快速开始
 
@@ -53,6 +53,7 @@ npx skills remove naming-conventions
 | Skill | 简介 | 文档 |
 | --- | --- | --- |
 | [`naming-conventions`](./skills/naming-conventions/) | 面向 TypeScript/Vue/React、Rust 与 Python 的领域驱动命名规范，内置零依赖 Python 3.9+ 结构审计脚本与模块化语言参考。 | [中文说明](./skills/naming-conventions/README.zh-CN.md) · [English](./skills/naming-conventions/README.md) · [SKILL.md](./skills/naming-conventions/SKILL.md) |
+| [`handdrawn-architecture-diagram`](./skills/handdrawn-architecture-diagram/) | 面向软件、数据与 AI 系统的手绘工程架构图工作流，涵盖事实建模、拓扑选型、暖纸墨线视觉系统与可复用提示词库。 | [中文说明](./skills/handdrawn-architecture-diagram/README.zh-CN.md) · [English](./skills/handdrawn-architecture-diagram/README.md) · [SKILL.md](./skills/handdrawn-architecture-diagram/SKILL.md) |
 
 ## 仓库结构
 
@@ -61,6 +62,18 @@ npx skills remove naming-conventions
 ```text
 skills/
 ├── skills/
+│   ├── handdrawn-architecture-diagram/
+│   │   ├── SKILL.md
+│   │   ├── README.md
+│   │   ├── README.zh-CN.md
+│   │   ├── references/
+│   │   │   ├── architecture-method.md
+│   │   │   ├── prompt-library.md
+│   │   │   └── visual-language.md
+│   │   ├── templates/
+│   │   │   └── architecture-brief.md
+│   │   └── examples/
+│   │       └── support-qa-pipeline.md
 │   └── naming-conventions/
 │       ├── SKILL.md
 │       ├── README.md

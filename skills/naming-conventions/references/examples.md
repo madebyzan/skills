@@ -103,3 +103,9 @@ src/features/search/schema/query.ts
 - **Before**: `interface SelectionMetrics { selectedIds: string[]; count: number; bounds: Rect; canGroup: boolean; }`
 - **After**: `SelectionSnapshot` (for mixed state + capabilities), `SelectionBounds` (for pure geometry), or `TextMetrics` (for pure numeric counts like words/characters/lines)
 - **Why**: Keeping `*Metrics` strictly for pure quantitative measurements prevents types from quietly accumulating unrelated IDs and boolean flags.
+
+## 12. Cross-Boundary `raw` -> Concrete Representation or Lifecycle Stage
+
+- **Before**: `rawData`, `rawPayload`, `RawEvent` (DB table / domain model), `rawHtml`, `RawDataPanel.vue`
+- **After**: `bodyBytes` / `wireResponse`, `ingestedEvents`, `unescapedHtml`, `JsonPayloadInspector.vue` — while keeping `parseDuration(raw: string)` as a local parser parameter and `rawBody` for webhook HMAC verification
+- **Why**: Outside a single parse/transform function, `raw` hides both the physical format and the missing processing step. Naming the representation, trust boundary, or lifecycle stage keeps cross-boundary contracts self-explanatory as pipelines evolve.

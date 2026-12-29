@@ -51,6 +51,18 @@ Reserve `*Metrics` strictly for **pure quantitative measurements** (counts, dime
 - **Numeric counts only**: Prefer `*Counts` (`SelectionCounts`, `UnreadCounts`).
 - **Mixed counts, entity IDs, flags, or derived capabilities**: Prefer `*Snapshot`, `*Observation`, or `*Projection` (`SelectionSnapshot`, `RunObservation`).
 
+## Unprocessed & Boundary Representations (`raw` vs. Explicit Stage/Format)
+
+`raw` is boundary-sensitive: it states only that data has not been processed, without specifying its **representation** (bytes, text, wire JSON) or **which step has not happened** (parsing, validation, escaping, normalization).
+
+- **Keep `raw` when**:
+  - Used as a short local variable inside a focused parser or adapter where input and output appear together (`parseDuration(raw: string)`, `const raw = await response.text()`).
+  - Used in established low-level or protocol contracts where "untransformed/direct" is the exact contract (`rawBody` for signature verification, `rawSql` warning of non-parameterized queries, Rust `as_raw_fd` / `into_raw`).
+- **Replace `raw` across module, API, UI, and storage boundaries**:
+  - **By wire / physical representation**: `bodyBytes`, `fileBytes`, `unparsedJson`, `wireResponse`, `upstreamPayload` (never `rawData`, `rawPayload`, or `rawResult`).
+  - **By security / trust boundary**: `unescapedHtml`, `untrustedInput`, `unsanitizedMarkdown` (explicitly surfaces XSS/injection risk).
+  - **By domain lifecycle stage (for persistent stores & models)**: `ingestedEvents`, `sourceDocuments`, `verbatimTranscript`, `capturedSnapshot` (avoids decay into `raw_v2` as pipelines grow).
+
 ## State Machines Over Boolean Soup
 
 When 2+ boolean flags represent mutually exclusive lifecycle states, replace them with a single explicit state union or enum:

@@ -1,110 +1,86 @@
-# Visual Language — Refined Hand-drawn Technical Diagram
+# Visual Language — Publication-Grade Hand-Inked Architecture Diagrams (v2)
 
-Design system specification for producing warm, editorial, technical-book-grade hand-drawn architecture diagrams—usable both as art direction for image generation and as exact tokens for SVG/HTML rendering.
+Design system specification for producing calm, razor-sharp, monograph-grade hand-inked architecture diagrams—eliminating the "Visio flowchart with a beige filter" uncanny valley.
 
 ## 1. Aesthetic North Star
 
-Aim for the feel of a **plate in a classic technical monograph**, drawn by a senior information designer using a fine-nib pigment liner and restrained watercolor wash on warm cotton paper:
+Aim for the tactile authority of **Stripe Press technical plates, German architectural drafting monographs, and senior systems-architect ink notebooks**:
 
-- Tactile warmth with subtle organic line character, paired with disciplined grid geometry.
-- Calm, rational, publication-ready information design.
-- **Never** a glossy AI tech infographic, cyberpunk neon poster, childish doodle, or chaotic whiteboard sketch.
+- **90% Paper & Ink, 10% Intentional Accent**: High figure-ground contrast using warm cotton paper or architectural vellum, crisp deep-charcoal ink, pure white elevated component plates, and fine cross-hatching (`///`) for structural weight.
+- **No Uncanny Valley**: Never combine stiff, equal-height PowerPoint rectangles with muddy pastel fills and call it "hand-drawn." Either commit to **crisp hand-inked vector drafting** (Engine A) or **genuine editorial pen-and-wash illustration** (Engine B).
 
-## 2. Canvas, Aspect Ratio & Spatial Budget
+## 2. Three Curated Design Presets
+
+Choose the preset that best matches the target product and document context instead of defaulting to one washed-out pastel palette:
+
+### Preset 1: `Monograph Ink` (Default — Technical Book / README / RFC)
+- **Paper Ground**: Warm Ivory Cotton `#FBF9F4` (ultra-subtle grain)
+- **Primary Ink**: Deep Charcoal `#18181B` (borders, titles, L1 core accents)
+- **Secondary Ink**: Graphite `#52525B` (responsibilities, edge verbs)
+- **Elevated Node Fill**: Pure White `#FFFFFF` with `2px` offset architectural ink/hatch shadow
+- **Primary Focal Accent (10% budget)**: Anodized Cobalt `#014FC1` (or Architectural Vermilion `#D9480F`) — used strictly for the primary data/control spine and focal callouts
+- **Boundary / Security Accent (optional)**: Emerald `#059669` (verified/local) or Vermilion `#D9480F` (trust boundary / external gate)
+
+### Preset 2: `Architectural Blueprint` (Systems Boundary / Security / Modern DevTools)
+- **Paper Ground**: Architectural Dot-Matrix Vellum `#FAFAFA` (`1px` subtle `rgba(13,14,17,0.09)` grid at `20px` pitch)
+- **Primary Ink**: Technical Drafting Ink `#0D0E11`
+- **Structural Accent**: Prussian Cobalt `#014FC1`
+- **Boundary / Alert Accent**: Vermilion `#EA580C`
+- **Character**: Precision `1px` tectonic hairlines, hairline crosshair registration ticks (`+`) at major junctions, subtle double-pass ink emphasis on core containers, architectural title block.
+
+### Preset 3: `Editorial Sketch` (Talks / Blog Posts / Concept Narratives)
+- **Paper Ground**: Warm Cotton `#F7F4EC`
+- **Primary Ink**: Deep Navy Ink `#1E293B`
+- **Wash Discipline**: Pure white `#FFFFFF` ink-bordered cards floating over **at most 2** ultra-light, borderless translucent wash zones (`#EEF2FA` indigo wash for core, `#FAF0E6` terracotta wash for external boundary)—never 4 competing pastel boxes.
+
+## 3. The 5 Anti-Visio Layout Laws
+
+1. **Max 2 Levels of Enclosure (Kill Box-in-Box Nesting)**
+   - Never stack `Outer Frame -> Dashed System Box -> Colored Layer Box -> Colored Node Box`.
+   - Express horizontal layers using **open left-rail vertical titles**, **thin horizontal datum dividers (`1px` dashed/solid)**, or **open architectural brackets (`[ ... ]`)**—reserving closed ink boxes strictly for active components and data stores.
+
+2. **3-Tier Visual Weight Hierarchy**
+   - **L1 — Core Engine / Kernel**: Stronger visual gravity—solid `#18181B` dark-ink top header strip (`3px`–`4px`), fine diagonal cross-hatching (`///`) strip, or slightly heavier `1.8px` hand-inked border.
+   - **L2 — Standard Services / UI Modules**: Pure white `#FFFFFF` fill, crisp `1.25px` ink border, subtle `3px` offset ink-hatch shadow so nodes lift cleanly off the paper.
+   - **L3 — External / Opt-in / Async Services**: Unfilled (transparent paper ground) with `1.25px` dashed graphite border (`#52525B`) so they visually recede behind the core system.
+
+3. **Node Conciseness + 1-Bit Micro-Schematics**
+   - Keep every node to **Component Name + 3–5 word role** (e.g., `SQLite & FTS5` / `Spaces, graph & publishing`). Never cram 7 library names into one box.
+   - Pair key architectural landmarks with minimalist **1-bit technical pen micro-diagrams** (e.g., a 3-node mini canvas, cylinder stack, keyhole lock for `0600` vault, audio waveform for local ASR)—never cheesy clipart, 3D icons, or glowing brains.
+
+4. **Architectural Title Block + Bottom Legend Rail (Ban Corner Legend Boxes)**
+   - Top-left: Editorial display title (no heavy underline) + subtle monospace/sans architectural subtitle (e.g., `System Topology · Local-First Desktop Architecture`).
+   - Bottom strip: Single-line hairline legend rail (`Solid: Local sync`, `Dashed: Opt-in network`, `Double rail: IPC bus`) integrated cleanly into the lower datum line—never a floating rectangle in the top-right corner.
+
+5. **Marginalia Annotations Instead of Bloated Arrow Labels**
+   - Keep edge labels to 1–2 crisp words (`OAuth 2.1`, `ACP`, `CDP`, `IPC`).
+   - Place architectural rationale (e.g., `① Embeddings remain strictly local; zero cloud fallback`) as numbered marginalia notes in open margin space.
+
+## 4. Canvas Ratios, Spatial Budget & Connectors
 
 | Layout Need | Recommended Ratio | Notes |
 | --- | --- | --- |
-| Standard system overview / 3–4 stage pipeline | `16:9` (default) | Fits slides, docs, and READMEs cleanly |
-| Long multi-stage pipeline (5+ stages) | `2:1` | Prevents horizontal cramping and micro-text |
-| Deep layered or dual-track RAG architecture | `3:2` or `4:3` | Gives vertical breathing room for layers |
-| Mobile-first or vertical reading flow | `4:5` or `2:3` | Use only when requested or strictly vertical |
+| Standard system overview / layered core + right rail | `16:9` (default) | Fits READMEs, docs, and slides cleanly |
+| Long multi-stage pipeline (5+ stages) | `2:1` | Prevents horizontal cramping |
+| Deep vertical architecture | `3:2` or `4:3` | Breathing room for stacked layers |
 
-**Spatial allocation**:
-- **Outer margin**: 8–12% clear breathing room on all four sides (never bleed boxes to the edge).
-- **Primary flow / core system**: 65–75% of the active composition.
-- **Shared supporting layer**: 15–25% of the active composition (bottom band or side rail).
-- **Negative space**: 10–20% deliberate open paper between groups so boundaries read effortlessly.
+- **Outer margin**: `6–10%` open breathing room on all four sides.
+- **Orthogonal routing**: Strictly horizontal and vertical paths with subtle `4px`–`6px` corner fillets; use clean bus rails when 3+ modules share a layer boundary (e.g., `Tauri IPC` double-rail bus).
+- **Line semantics**:
+  - `Solid ink (#18181B / #014FC1)` = Local synchronous call or primary data flow.
+  - `Dashed graphite (#52525B)` = Async, optional, or external opt-in network call.
+  - `Double hairline rail` = Cross-process IPC / message bus.
 
-**Paper substrate**:
-- Base ground: Warm Ivory `#F7F4EC` or Soft Cotton `#FAF8F2`.
-- Texture: Ultra-subtle, uniform paper fiber or cold-press grain at very low contrast so it never interferes with small text.
-- Avoid stains, creases, coffee rings, heavy vignette, or distressed grunge noise.
+## 5. Hand-Inked Vector Craft (Engine A — Rough.js / SVG)
 
-## 3. Color Token System
+When rendering via **Engine A (HTML/SVG + Rough.js)** for deterministic accuracy:
+- Use `roughjs` (`roughness: 0.7–1.1`, `bowing: 0.6`, `strokeWidth: 1.35`) or subtle dual-pass SVG paths on boxes, brackets, and cylinders—**never** distort `<text>` elements.
+- Add crisp SVG `<pattern>` diagonal cross-hatching (`45deg`, `4px` spacing, `rgba(24,24,27,0.08)`) for offset shadows and L1 structural emphasis.
+- Define clean `<marker>` arrowheads so every connector lands flush on node boundaries with zero overlap.
 
-Use **1 primary ink + 1 primary flow accent + at most 3 muted group accents**. Color encodes architectural grouping or boundary semantics—never rainbow decoration or random per-node colors.
+## 6. Visual Acceptance Test (3-Second Scan)
 
-| Role | Stroke / Accent | Soft Wash Fill | Usage |
-| --- | --- | --- | --- |
-| **Paper Ground** | — | `#F7F4EC` / `#FAF8F2` | Canvas backdrop |
-| **Primary Ink** | `#202A43` | — | Titles, node names, primary borders, key arrowheads |
-| **Secondary Ink** | `#4A5568` | — | Sub-labels, responsibility captions, minor annotations |
-| **Connector Ink** | `#52618F` | — | Orthogonal flow lines, call arrows, dependency rails |
-| **Primary Flow (Muted Indigo)** | `#6F83C8` | `#EEF1F8` | Core pipeline, primary system container |
-| **Group A (Sage Green)** | `#6E9A84` | `#EAF3EE` | Ingestion, governance, normalization, data stores |
-| **Group B (Terracotta)** | `#C98A5B` | `#FBF1E8` | Adjudication, validation, auditing, external boundary |
-| **Group C (Dusty Lavender)** | `#8B7FB8` | `#F2EFF9` | Cross-cutting support, observability, fallback paths |
-
-## 4. Stroke Hierarchy & Shape Grammar
-
-Strokes should look like a fine-nib technical pen: delicate organic hand-drawn variation, yet always continuous, closed, and geometrically legible.
-
-| Element | Stroke Weight | Style | Shape Guidance |
-| --- | --- | --- | --- |
-| **Outer System Boundary** | `2.0px` | Dashed or firm ink | Large enclosing container with clear title tab |
-| **Stage / Layer Container** | `1.5px` | Solid muted accent | Equal-height containers aligned on a shared baseline |
-| **Service / Process Node** | `1.25px` | Solid dark ink | Subtle rounded rectangle (`6–8px` radius), clean internal padding |
-| **Data Store / Index** | `1.25px` | Solid ink + wash | Cylinder or stacked storage silhouette |
-| **Decision / Branch** | `1.25px` | Solid terracotta/ink | Diamond or compact fork badge with labeled outgoing paths |
-| **Data Object / Artifact** | `1.1px` | Light solid or folded corner | Document sheet or compact pill distinct from active services |
-| **Connectors & Arrows** | `1.25–1.5px` | Orthogonal paths | Crisp open or filled ink arrowheads; dashed for async/control |
-
-**Routing discipline**:
-- Prefer horizontal and vertical (orthogonal) connectors with gentle rounded corners over arbitrary diagonal lines or sweeping arcs.
-- Keep group-to-group spacing visibly larger than node-to-node spacing inside a group.
-- When multiple inputs or outputs converge on one box, use a small junction/bus line rather than crowding five arrowheads onto one edge.
-
-## 5. Iconography
-
-- Use minimal monochrome or duotone fine-line icons with uniform stroke weight matching the diagram's pen width.
-- Icons assist rapid scanning; they never replace clear text labels.
-- Stick to stable, abstract technical motifs: document, cylinder/database, filter, cluster/nodes, balance scale, shield/check, layers, gear/orchestrator.
-- **Ban**: cartoon robots, glowing brains, 3D icons, emojis, stock photos, or mixed icon styles.
-- If an icon does not clarify the component's role, omit it.
-
-## 6. Typography & Multilingual Legibility
-
-- **Title**: Refined hand-lettered or warm editorial serif/humanist display face with clean spacing and no tangled strokes.
-- **Nodes, edge labels, and captions**: Crisp, highly legible sans-serif (never messy cursive or scrawled handwriting for body labels).
-- **Strict size ladder**: `Diagram Title > Stage / Layer Header > Node Name > Responsibility / Edge Label`.
-- **Conciseness**: Short component name + 1 line of responsibility (max 2 short lines). Never shrink text below readable presentation size to cram extra words.
-- **Terminology consistency**: Keep exact product, model, and protocol names from the source (e.g., `RAG`, `ASR`, `LLM`, `gRPC`). When rendering non-English or bilingual labels (such as Chinese + English technical terms), prioritize crisp legibility and consistent naming throughout.
-
-## 7. Eliminating "AI Infographic" Artifacts
-
-| Common AI Failure Mode | Editorial Hand-Drawn Fix |
-| --- | --- |
-| Neon cyan/purple glows and luminous gradients | Warm ivory paper, flat low-saturation watercolor wash, dark ink strokes |
-| Glassmorphism, floating 3D cards, heavy drop shadows | Flat ink-on-paper geometry with light tint fills and crisp edges |
-| Uniform grid of identical rounded cards | Differentiate boundaries, stages, services, data stores, and external actors |
-| Glowing brains, robot mascots, circuit-board clichés | Minimal fine-line functional icons—or clean typography alone |
-| Random sparkles, stars, light beams, banner ribbons | Remove completely; return space to structure and breathing room |
-| Dense paragraphs squeezed into tiny unreadable boxes | Distill to 1-line responsibilities or split into overview + detail views |
-| Sloppy marker doodle with crooked boxes | Retain subtle organic pen texture while enforcing strict grid alignment |
-
-## 8. Two-Stage & SVG Implementation Notes
-
-When rendering programmatically in **SVG/HTML** (Mode 3) for guaranteed typography and connector precision:
-
-- Use a subtle SVG `<filter>` (low-frequency `feTurbulence` + tiny `feDisplacementMap` at `scale="1.2"`–`"1.8"`) on container borders and paths—never on `<text>` elements—to achieve authentic hand-inked edges while keeping typography razor-sharp.
-- Layer a faint, low-opacity paper-grain pattern over `#F7F4EC` behind all diagram groups.
-- Define reusable `<marker>` arrowheads in `#202A43` and `#52618F` so every connector terminates cleanly at box boundaries without overlapping borders.
-
-## 9. Visual Acceptance Test
-
-Zoom the finished diagram out to its actual slide or document viewing size. Your eye should read the composition in three strict passes:
-1. **First glance (0–2s)**: System boundary and primary flow direction.
-2. **Second glance (2–6s)**: Stage/layer groupings and key branches.
-3. **Third glance (6–10s)**: Individual node responsibilities, edge labels, and supporting layer.
-
-If the first thing you notice is decorative color, heavy texture, or a giant title banner rather than system structure, revise the visual hierarchy.
+Zoom out to actual viewing size:
+1. **0–2s**: Immediately distinguish **Core System (high-contrast L1/L2)** vs. **External / Opt-in Boundary (receded L3 dashed)** and primary flow spine.
+2. **2–5s**: Read every layer band without tracing through nested boxes.
+3. **5–8s**: Confirm every arrow origin, destination, and 1–2 word label is unambiguous.

@@ -1,116 +1,82 @@
-# Prompt Library — Copy-Ready Prompts for Architecture Diagrams
+# Prompt Library — Publication-Grade Architecture Prompts (v2)
 
-Always extract and verify the architecture facts first (`references/architecture-method.md`). **Never paste a raw long-form document directly into an image model**—populate a clean node, edge, and boundary list first.
+Always extract and verify the architecture facts first (`references/architecture-method.md`).
+**Engine Rule**: If the diagram has **> 8 primary nodes** or dense cross-layer routing, use **Engine A (Prompt B — Hand-Inked Vector SVG/HTML)** by default. Use **Engine B (Prompt A — Raster Illustration)** only for compact 5–8 node editorial plates.
 
-## A. Master Generation Prompt (General Purpose)
+---
+
+## A. Master Raster Prompt (Engine B — Compact 5–8 Hero Nodes Only)
 
 ```text
-Transform the verified system specification below into a rigorous, publication-grade software / data / AI architecture diagram. This is an engineering diagram, not a marketing poster, KPI dashboard, or conceptual illustration.
+Create a publication-grade technical monograph architecture plate titled "{Diagram Title}". This is an architectural engineering illustration in the tradition of Stripe Press and German technical drafting—NOT a PowerPoint flowchart, NOT a Visio diagram, and NOT a glossy AI infographic.
 
 [ARCHITECTURE SPECIFICATION]
 Diagram Title: {Diagram Title}
-System Boundary: {What is inside vs. outside the system}
-External Inputs: {Upstream data sources / actors / external systems}
-Primary Flow: {Ordered stages, layers, or services with concise 1-line responsibilities}
-Key Branches & Fallbacks: {Conditional forks, merges, and failure paths; write "None" if linear}
-Shared Supporting Capabilities: {Model services, storage, orchestration, caching, retries — only items explicitly stated in source}
-Outputs: {Downstream artifacts / systems / consumers}
-Terminology Lock (preserve verbatim): {Exact technical terms, protocol names, or model names}
-Label Language: {English / Bilingual / Target language}
+Subtitle: {Concise 4–7 word topology subtitle}
+System Boundary: {What is inside vs. outside}
+Core Layers / Stages (5–8 hero nodes max; each node = Name + 3–5 word role):
+{Structured node list}
+External / Opt-in Actors: {Receded dashed nodes outside boundary}
+Verified Connectors (exact From -> To, solid local vs. dashed opt-in, 1–2 word label):
+{Verified edge list}
 
-[LAYOUT & TOPOLOGY]
-Use a clear {left-to-right pipeline / top-to-bottom layered / modular service topology / event-driven / dual-track RAG} layout on a {16:9 / 2:1 / 3:2} canvas. Place external inputs on the left (or top), the primary system in the center (65-75% of canvas), outputs on the right (or bottom), and shared supporting capabilities in a clean band below or beside the main flow (15-25%). Maintain 8-12% outer margins. Visually distinguish system boundaries, stage containers, processing nodes, data stores, decisions, and data artifacts. Follow the exact arrow directions and relation labels provided—do not invent extra edges.
+[VISUAL DIRECTION — MONOGRAPH INK PRESET]
+Warm ivory cotton paper (#FBF9F4) with ultra-subtle cold-press fiber grain. 90% monochrome ink-on-paper: deep charcoal fine-nib pigment liner (#18181B), pure white elevated component cards (#FFFFFF) with crisp 2px diagonal cross-hatched offset shadows, and graphite secondary ink (#52525B). Use ONLY ONE primary focal accent ({Cobalt #014FC1 / Vermilion #D9480F}) strictly on the primary data spine and key boundary highlights—never paint every group a different pastel color.
 
-[VISUAL DIRECTION]
-Refined hand-illustrated technical book diagram drawn with a fine-nib dark-ink pigment liner and restrained watercolor washes on warm ivory cotton paper (#F7F4EC) with ultra-subtle paper grain. Primary ink and text in deep navy (#202A43), connectors in ink slate (#52618F), and at most 3-4 muted group washes (indigo #EEF1F8, sage green #EAF3EE, terracotta #FBF1E8, dusty lavender #F2EFF9). Delicate natural hand-drawn line variation paired with strict editorial grid alignment, consistent thin-line icons, orthogonal connectors, and crisp arrowheads. Calm, tactile, rational, and understated.
-
-[TYPOGRAPHY & LABELING]
-Every label must be accurately spelled, crisp, uncropped, and legible at presentation size. Title reads only "{Diagram Title}". Each node contains only its concise component name plus at most one short responsibility line. Use clean sans-serif typography for all node and edge labels; never sacrifice legibility for cursive handwriting.
-
-[STRICT PROHIBITIONS]
-Do not display counts, percentages, latencies, QPS, compression ratios, KPIs, or benchmark metrics. Do not add slogans, value propositions, conclusion banners, or filler copy. Do not invent components, databases, queues, gateways, cloud logos, or connections absent from the specification. Do not use neon glows, luminous blue-purple gradients, glassmorphism, 3D cards, metallic effects, robot mascots, glowing brains, emojis, stock photos, sparkles, stars, light beams, childish doodles, or messy whiteboard styling.
-```
-
-## B. Compact Style Booster
-
-Append this block to any architecture prompt when an image model responds best to dense visual direction tokens:
-
-```text
-Visual direction: refined hand-illustrated technical book diagram on warm ivory paper (#F7F4EC), ultra-subtle cold-press paper grain, fine dark-ink outlines (#202A43), restrained flat watercolor washes in muted indigo, sage green, terracotta, and dusty lavender. Disciplined editorial grid, generous negative space (8-12% margins), consistent thin-line functional icons, clean orthogonal connectors (#52618F), and unambiguous arrowheads. Delicate organic pen character with highly controlled geometry and professional information design—handcrafted, never childish, never a glossy AI infographic.
-```
-
-## C. Negative Constraints Block
-
-Use in negative-prompt fields or as a closing constraint section:
-
-```text
-No glossy AI infographic, no neon glow, no luminous gradients, no glassmorphism, no 3D UI cards, no metallic textures, no cyberpunk, no holograms, no heavy drop shadows, no random decorative lines, no stars or sparkles, no robot mascots, no glowing brains, no emoji, no stock photos, no childish doodles, no messy whiteboard, no fake vendor logos, no invented infrastructure, no invented metrics or KPIs, no marketing slogans, no duplicated nodes, no crossing arrows, no unreadable micro-text, no garbled letters or CJK characters, no cropped labels.
-```
-
-## D. Spec-First Extraction Prompt (For Complex Systems)
-
-Run this before generating an image whenever the source document is dense, ambiguous, or exceeds ~15 components:
-
-```text
-Do not generate an image yet. First extract a verified Architecture Diagram Specification from the source material containing:
-1. System boundary (included, external actors/sources, explicitly excluded)
-2. Recommended topology and reading direction
-3. Primary stages/layers and core nodes (Component Name + 1-line responsibility + evidence status)
-4. Explicit branches, merges, and failure fallbacks
-5. Shared supporting capabilities (only those explicitly named in source)
-6. Complete edge list (From -> To | Relation Type | Label | Evidence)
-7. Open questions / unstated details that must not be assumed
-8. Scope split: "Overview Diagram (must show)" vs. "Detail Sub-Diagrams (defer)"
-
-Do not invent missing infrastructure, protocols, or metrics. Wait for confirmation before rendering.
-```
-
-## E. Two-Stage Base-Only Prompt (For High-Density or CJK-Heavy Diagrams)
-
-Use when rendering a clean paper-and-ink visual backdrop that will receive deterministic SVG/HTML text and connector overlays:
-
-```text
-Create a clean, text-free, warm ivory cotton paper (#F7F4EC) editorial diagram backdrop (16:9) with ultra-subtle paper fiber texture, generous 10% outer margins, and a light hand-inked architectural frame layout in muted navy (#202A43) and soft watercolor washes (indigo #EEF1F8, sage #EAF3EE, terracotta #FBF1E8, lavender #F2EFF9). Include subtle fine-line hand-drawn container zones for a 4-stage horizontal flow above a compact supporting band. Do not render any text, letters, numbers, arrowheads, or complex icons—leave all label zones clean and open for vector typography overlay.
-```
-
-## F. Post-Generation Technical & Visual Audit Prompt
-
-Run this against every generated diagram alongside the original source material:
-
-```text
-Act as a principal software architect and technical illustration editor. Audit this architecture diagram strictly against the source specification:
-
-1. [P0 - Hallucination Check] Are there any components, databases, queues, gateways, protocols, cloud logos, or connections not present in the source?
-2. [P0 - Completeness Check] Were any real stages, conditional branches, merges, or failure fallbacks omitted or flattened?
-3. [P0 - Edge Integrity] Is every arrow's origin, destination, direction, and relation type (data flow vs. sync call vs. async event vs. dependency) accurate?
-4. [P1 - Information Hygiene] Did any unrequested metrics, counts, KPIs, buzzwords, or promotional banners leak into the diagram?
-5. [P2 - Typography & Layout] Are any labels misspelled, garbled, duplicated, truncated, overlapped by connectors, or too small to read at slide size?
-
-List all defects grouped by P0 / P1 / P2 with exact fixes first. Never sacrifice technical accuracy for visual simplicity.
-```
-
-## G. Filled End-to-End Example Prompt
-
-See `examples/support-qa-pipeline.md` for the full extraction brief behind this prompt:
-
-```text
-Draw a rigorous, publication-grade engineering architecture diagram titled "Support Transcript QA & RAG Pipeline". Show architecture only—no counts, percentages, latencies, benchmark numbers, or promotional copy.
-
-[ARCHITECTURE]
-External Inputs (left): Support Call Recordings; ASR Transcripts.
-Primary Processing Pipeline (center, 4 ordered stages from left to right):
-1. QA Extraction & Cleaning: Pre-Filter (drop non-substantive calls) -> LLM QA Extractor (extract per-call QA) -> Transcript Normalizer (ASR noise cleanup, case generalization, intra-call contradiction fix).
-2. Semantic Deduplication: Normalized Exact Dedup -> Question Embedding -> Similarity Clustering (cosine + Union-Find) -> Tiered Adjudication branch (High-Confidence Rule Auto-Merge path vs. LLM Semantic Adjudication path) -> Final Exact Dedup.
-3. Conflict Resolution: Corpus Evidence Retrieval -> LLM Evidence-Based Adjudication (preserve conditional coexisting facts; select supported majority facts; discard unsupported contradictions).
-4. Fact Audit: Critical Entity Verification; URL Verification; Phone Number Verification.
-Outputs (right): Curated QA Knowledge Base; RAG Retrieval Index.
-Shared Supporting Layer (bottom band): Model Services (LLM, Embedding Model); Data Storage (Raw Corpus, Intermediate Artifacts, Vector Index, Curated Knowledge); Engineering Capabilities (Task Orchestration, Checkpoint & Resume, Cache Reuse, Retry Handling).
-
-[LAYOUT & VISUAL DIRECTION]
-16:9 canvas, 10% outer margins. Place External Inputs outside the main boundary on the left, the 4 stages inside a clean central pipeline container (70% of canvas), Outputs on the right, and the Shared Supporting Layer below (20% of canvas) connected via minimal, non-crossing dependency links. Keep the Tiered Adjudication fork visibly branched inside Stage 2. Distinguish external inputs, stage containers, processing steps, data stores, and output artifacts visually.
-
-Refined hand-illustrated technical book diagram on warm ivory paper (#F7F4EC) with subtle grain, fine dark-ink outlines (#202A43), ink-slate orthogonal connectors (#52618F), and restrained watercolor washes (muted indigo, sage green, terracotta, dusty lavender). Crisp sans-serif node labels, consistent thin-line icons, zero crossing arrows.
+[ANTI-VISIO LAYOUT RULES]
+- Maximum 2 levels of box enclosure: divide layers using open architectural hairline brackets or subtle background bands, NEVER nested colored boxes inside boxes.
+- 3-tier visual weight: L1 Core Engine uses a solid dark-ink top accent bar or fine diagonal hatching; L2 active nodes are crisp white ink-bordered cards; L3 external/opt-in services are unfilled dashed graphite outlines.
+- Include minimalist 1-bit technical pen micro-schematics inside 2–3 landmark nodes (e.g., tiny cylinder stack, keyhole lock, waveform) to aid instant visual scanning.
+- Clean architectural masthead at top-left (no underline). Single-line hairline legend rail at the bottom edge (NEVER a floating boxed LEGEND in the top-right corner).
+- Generous 8–10% outer margins, clean orthogonal connectors with crisp arrowheads, zero crossing lines.
 
 [STRICT PROHIBITIONS]
-Do not include any call counts, QA totals, vector dimensions, cluster sizes, durations, or KPIs. Do not invent specific database products, vector DB vendors, message queues, cloud providers, API gateways, or deployment nodes. No neon glow, gradients, 3D cards, robot mascots, emojis, or childish doodles.
+No counts, percentages, latencies, QPS, KPIs, or marketing slogans. No 4-color pastel box grids, no boxed corner legends, no glossy gradients, no neon glows, no 3D cards, no glowing brains, no robot mascots, no emojis, no childish doodles, no invented components or arrows.
+```
+
+---
+
+## B. Hand-Inked Vector Spec Prompt (Engine A — Default for > 8 Nodes)
+
+Use this prompt when instructing an agent or developer to build a deterministic, interactive, exportable hand-inked SVG/HTML architecture diagram (e.g., with `Rough.js` + crisp SVG typography):
+
+```text
+Build a self-contained, publication-grade Hand-Inked Architecture Diagram in HTML + SVG (using Rough.js for subtle organic pen strokes and cross-hatching, while keeping all SVG/HTML typography razor-sharp).
+
+[ARCHITECTURE SPECIFICATION]
+{Paste verified boundaries, nodes (Name + 3–5 word role), and exact edge list}
+
+[DESIGN SYSTEM — MONOGRAPH INK + ARCHITECTURAL BLUEPRINT SWITCHER]
+1. Provide a clean top-right preset toggle between "Monograph Ink" (warm cotton paper #FBF9F4, charcoal ink #18181B, cobalt #014FC1 focal spine, diagonal hatch shadows) and "Architectural Blueprint" (dot-matrix vellum #FAFAFA, crisp drafting ink #0D0E11, Prussian cobalt #014FC1, vermilion #EA580C boundary).
+2. Enforce all 5 Anti-Visio Laws:
+   - Max 2 levels of enclosure: use open left-rail vertical layer titles and hairline horizontal datum dividers instead of nested colored boxes.
+   - 3-tier visual weight: L1 Core Engine with dark-ink header bar / fine hatching; L2 Active Modules as pure white cards with 3px diagonal hatch offset shadow; L3 External / Opt-in services as unfilled dashed graphite outlines.
+   - 1-bit technical pen micro-icons inside landmark nodes (canvas grid, cylinder DB, keyhole vault, waveform, browser tab).
+   - Editorial masthead at top-left (title + subtitle) and a single-line hairline legend rail at the bottom—no floating corner legend box.
+   - Numbered marginalia notes (① ② ③) along the right/bottom margin explaining critical architectural invariants.
+3. Orthogonal bus routing: every connector must land cleanly on node edges with SVG arrowheads, zero text overlap, and exact directional integrity.
+4. Include a working "Export SVG" button and click-to-highlight path tracing so hovering/clicking any component illuminates its upstream and downstream dependencies.
+```
+
+---
+
+## C. Negative Constraints Block (For Raster Image Generation)
+
+```text
+No Visio flowchart look, no PowerPoint template, no 4-color muddy pastel boxes, no 3-or-4-level nested boxes, no top-right boxed LEGEND widget, no underlined Arial title, no glossy AI infographic, no neon glow, no luminous gradients, no glassmorphism, no 3D UI cards, no metallic textures, no robot mascots, no glowing brains, no emoji, no sparkles, no childish doodles, no invented infrastructure, no invented KPIs or counts, no crossing arrows, no garbled text.
+```
+
+---
+
+## D. Post-Generation Technical & Visual Audit Prompt
+
+```text
+Act as a principal software architect and editorial information designer. Audit this architecture diagram strictly against the source specification and v2 Visual Language:
+
+1. [P0 — Architecture & Routing] Are any components, stores, or protocols hallucinated? Is every arrow origin, destination, and direction (solid local vs. dashed opt-in) 100% accurate?
+2. [P1 — Anti-Visio Hierarchy] Are there more than 2 levels of box nesting? Did muddy multi-pastel fills replace 90/10 ink-to-accent contrast? Do L1/L2/L3 weights clearly separate core vs. active vs. external?
+3. [P1 — Information Hygiene] Did any unrequested metrics, counts, slogans, or 7-item library dumps leak into nodes?
+4. [P2 — Editorial Craft] Is there a boxed corner LEGEND or underlined header? Are any labels misspelled, cramped, or crossed by connectors?
+
+List defects grouped by P0 / P1 / P2 with exact fixes first.
 ```

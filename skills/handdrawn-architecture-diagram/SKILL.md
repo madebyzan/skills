@@ -1,18 +1,18 @@
 ---
 name: handdrawn-architecture-diagram
-description: Create rigorous, publication-grade software, data, and AI architecture diagrams with a refined hand-drawn editorial visual language. Use when turning technical reports, design docs, RFCs, READMEs, workflows, or verbal system descriptions into clear architecture diagrams, auditing existing diagrams against source specs, or generating warm paper-and-ink technical illustrations instead of glossy AI infographics.
+description: Create rigorous, publication-grade software, data, and AI architecture diagrams with a refined hand-inked architectural visual language. Use when turning technical reports, design docs, RFCs, READMEs, workflows, or verbal system descriptions into clear architecture diagrams, auditing existing diagrams against source specs, or generating monograph-grade vector or illustrated diagrams instead of generic Visio/AI infographics.
 ---
-# Hand-drawn Architecture Diagram
+# Hand-drawn Architecture Diagram (v2)
 
-Translate real technical systems into **architecturally accurate, legible, restrained, hand-illustrated diagrams**. Accuracy always governs aesthetics: the visual language exists to clarify boundaries, responsibilities, and flow—never to embellish, invent, or distort engineering facts.
+Translate real technical systems into **architecturally accurate, legible, publication-grade hand-inked diagrams**. Accuracy always governs aesthetics: the visual language exists to clarify boundaries, responsibilities, and flow—never to embellish, invent, or distort engineering facts.
 
-**Priority hierarchy**: `Architecture Accuracy > Relational Legibility > Information Hierarchy > Visual Craft`.
+**Priority hierarchy**: `Architecture Accuracy > Relational Legibility > Visual Hierarchy > Hand-Inked Craft`.
 
 ## When to Use
 
-- Turning a design doc, RFC, README, technical report, or verbal walkthrough into an architecture diagram.
-- Extracting a structured architecture specification before rendering a complex multi-stage or distributed system.
-- Producing warm, technical-book-style hand-drawn diagrams (via image generation, SVG/HTML, or a two-stage hybrid workflow) instead of generic glossy AI infographics.
+- Turning a design doc, RFC, README, codebase audit, or verbal walkthrough into a clean system architecture diagram.
+- Extracting a structured architecture specification before rendering a complex multi-layer or distributed system.
+- Producing editorial, monograph-grade hand-inked diagrams (via **Hand-Inked Vector SVG/HTML** as default for complex systems, or **Editorial Raster Illustration** for compact concept plates) instead of generic Visio boxes or glossy AI infographics.
 - Auditing an existing or AI-generated architecture diagram against its source specification for hallucinated components, wrong arrow directions, or visual clutter.
 
 ## Reference Routing
@@ -22,84 +22,71 @@ Load only the files needed for the current task to keep context focused:
 | Task Context | File to Load |
 | --- | --- |
 | Fact modeling, topology selection, node/edge semantics, complexity budgets, incomplete-source rules, and audit checklist | `references/architecture-method.md` |
-| Canvas ratios, warm-paper color tokens, stroke hierarchy, shape grammar, typography, de-AI-ifying fixes, and SVG hybrid craft | `references/visual-language.md` |
-| Copy-ready generation prompts, style boosters, negative constraints, spec-first prompts, and post-generation review prompts | `references/prompt-library.md` |
+| Engine selection, 3 design presets (Monograph Ink / Architectural Blueprint / Editorial Sketch), 90/10 color discipline, anti-Visio laws, and Rough.js/SVG craft | `references/visual-language.md` |
+| Copy-ready generation prompts (raster & vector), style boosters, negative constraints, spec-first prompts, and post-generation review prompts | `references/prompt-library.md` |
 | Structured intake or pre-render specification worksheet | `templates/architecture-brief.md` |
 | End-to-end worked example showing source extraction, exclusions, and final prompt | `examples/support-qa-pipeline.md` |
 
-## Operating Modes
+## Rendering Engine Selection (Critical)
 
-Select the mode that fits the system's complexity and the user's delivery needs:
+Do **not** force raster image generation models to draw dense 15-node orthogonal flowcharts—they routinely swap arrows, misspell technical terms, and produce stiff Visio-with-beige-filter layouts. Route by structural complexity:
+
+### Engine A: Hand-Inked Vector (SVG / HTML + Rough.js) — **Default for Complex Systems (> 8 Nodes)**
+
+Use whenever the system has **> 8 primary nodes**, exact protocol/crate/library names, CJK or bilingual labels, dense cross-layer routing, or needs to be maintained in docs/websites:
+
+1. **Deterministic topology**: 100% accurate orthogonal routing, exact arrowheads, and zero hallucinated or swapped connections.
+2. **Authentic hand-inked craft**: Use subtle double-pass organic strokes (`Rough.js` or fine SVG displacement filters on borders/paths only—never on text), architectural cross-hatching shadows (`///`), crisp pure-white cards over warm paper or dot-matrix vellum, and razor-sharp typography.
+3. **Interactive & exportable**: Can include preset switching (e.g., Monograph Ink vs. Architectural Blueprint) and 1-click SVG/PNG export when delivered as a standalone HTML preview.
+
+### Engine B: Editorial Monograph Raster Illustration — **For Compact Concept Plates (5–8 Hero Nodes)**
+
+Use for high-impact blog headers, executive overviews, or conceptual plates with **<= 8 core nodes**:
+
+1. Drop rigid equal-height Visio grids; embrace true technical-monograph pen-and-wash composition with bold focal hierarchy, 1-bit micro-schematics, and 90/10 ink-to-accent contrast.
+2. Always run the **6-Point Verification Gate** after generation and fix any P0 routing/text defects before delivery.
+
+## Operating Modes
 
 ### Mode 1: Direct Diagram Generation (Default)
 
-Use for clear, self-contained systems (typically 6–15 primary nodes):
-
 1. **Extract facts**: Read the full source material and identify system boundaries, nodes, edges, data objects, branches, shared supporting capabilities, and unknowns. Tag every fact internally as `explicit`, `inferred` (safe structural grouping only), or `unknown`.
-2. **Choose the right topology**: Match the layout to the actual architecture (pipeline, layered, service topology, event-driven, data platform/RAG, or control/data plane) rather than forcing everything into a left-to-right chain.
-3. **Establish hierarchy and layout**: Plan a clean grid with 8–12% outer margins, 65–75% primary flow, 15–25% supporting layer, and orthogonal connectors before rendering.
-4. **Render and verify**: Generate the diagram using the visual system in `references/visual-language.md`, then run the **6-Point Verification Gate** against the source material before delivering.
+2. **Choose topology & engine**: Match layout to actual architecture (layered, pipeline, service topology, event-driven, data/RAG, control/data plane) and select **Engine A (Vector)** for > 8 nodes or **Engine B (Raster)** for <= 8 hero concepts.
+3. **Apply Anti-Visio Craft**: Follow the 5 Anti-Visio Layout Laws in `references/visual-language.md` (max 2 enclosure levels, 90/10 color discipline, 3-tier visual weight, 1-bit micro-schematics, editorial title block + marginalia).
+4. **Verify**: Run the **6-Point Verification Gate** against the source material before delivering.
 
-### Mode 2: Spec-First (High-Complexity or High-Stakes Systems)
+### Mode 2: Spec-First (High-Complexity or Ambiguous Systems)
 
 Use when the system exceeds ~15 primary nodes, mixes offline and online paths, or contains ambiguous source material:
 
-1. Do **not** render immediately. Fill out `templates/architecture-brief.md` first.
-2. Partition content into **Overview Diagram (must show)** vs. **Detail Sub-Diagrams (zoom in separately)**.
-3. Surface all `unknown` relationships and unstated components as **Open Questions** for user confirmation.
-4. Render only after the specification and scope are aligned.
+1. Fill out `templates/architecture-brief.md` first.
+2. Partition content into **Overview Diagram (must show, 8–12 nodes)** vs. **Detail Sub-Diagrams (zoom in separately)**.
+3. Surface all `unknown` relationships as **Open Questions** before rendering.
 
-### Mode 3: Editable / Two-Stage Hybrid Delivery
+### Mode 3: Technical & Visual Review (Audit)
 
-Use when text density is high, labels include CJK or exact technical identifiers, the diagram will be maintained in engineering docs, or image models struggle with typography/routing:
-
-- **Editable-first**: Author a clean, structured SVG (with subtle paper background, warm-ink palette, semantic shapes, and orthogonal routing) or Mermaid/draw.io source so every label and arrow is 100% deterministic.
-- **Two-stage raster + vector**: Generate a clean, text-free paper-and-ink visual base (palette, subtle grain, framing), then overlay exact vector boxes, connectors, arrowheads, and typography programmatically. Never ship garbled model-rendered text as final output.
-
-### Mode 4: Technical & Visual Review (Audit)
-
-Use when reviewing an existing or newly generated diagram against a source document:
-
-1. Cross-check every node, edge, label, and boundary against the source material.
-2. Classify defects by severity:
-   - **P0 (Architecture Defect)**: Hallucinated components/infra, inverted or wrong edge direction, conflated relation types (e.g., dependency drawn as sync call), missing critical branches/fallbacks, or renamed/distorted technical terms.
-   - **P1 (Information Design Defect)**: Unreadable flow (>10s to parse main path), leaked unrequested KPIs/marketing copy, overcrowded nodes (>2 lines), or supporting-layer arrows crossing the main flow.
-   - **P2 (Visual Craft Defect)**: Inconsistent stroke weights or icon styles, glossy/neon AI artifacts, cramped margins, or cropped/garbled typography.
-3. Fix all **P0** structural issues before polishing **P1/P2** visuals.
+Classify defects strictly by severity and fix **P0** before **P1/P2**:
+- **P0 (Architecture Defect)**: Hallucinated components/infra, inverted/swapped arrow directions, conflated relation types, missing branches/fallbacks, or distorted technical terms.
+- **P1 (Information Design Defect)**: Unreadable flow (> 10s to parse main path), > 2 nested box layers, muddy all-pastel palette with no focal point, overcrowded nodes (> 2 lines or library dumps), or leaked unrequested KPIs/marketing copy.
+- **P2 (Visual Craft Defect)**: Generic top-right `LEGEND` box, underlined Arial headers, uniform box weights, crossed arrows, or garbled typography.
 
 ## Core Rules
 
-1. **Understand before drawing**: Never copy source paragraphs verbatim into boxes. Distill each node to **Component Name + 1-line responsibility** (maximum 2 short lines). Keep 3–6 core nodes per stage in an overview diagram.
-2. **Facts only, zero hallucination**: Never invent databases, queues, gateways, cloud providers, protocols, deployment boundaries, or security layers absent from the source. If the source says "vector search," draw "Vector Search"—never invent a specific vendor or product. Omit unstated relations or list them as open questions.
-3. **Engineering diagram, not marketing poster**: Exclude counts, percentages, compression ratios, latencies, QPS, success rates, KPI callouts, slogans, and summary banners unless the user explicitly asks to include them.
-4. **Distinguish semantics visually**: Never render every entity as an identical rounded card. Visually differentiate system boundaries, stage containers, services/steps, data stores, AI models, decisions, data objects, and external actors.
-5. **Distinguish relation types**: Never use one unlabeled line to mean data flow, sync call, async event, control, and dependency simultaneously. Label ambiguous edges with the concrete data object, verb, or condition.
-6. **Hand-drawn yet disciplined**: Aim for a senior technical illustrator working with a fine-nib pigment liner and restrained watercolor wash on warm ivory paper—never a childish doodle, messy whiteboard, or glowing neon AI infographic.
-7. **Legibility over decoration**: Connectors must never cross text, icons, or cards. Preserve generous negative space. If a diagram gets crowded, split it into an overview plus detail views instead of shrinking font sizes.
-
-## Default Delivery Contract
-
-Unless the user asks for an image only (in which case keep accompanying prose minimal) or specifically requests an editable source file:
-
-1. Deliver the **verified architecture diagram** (image and/or editable SVG/source).
-2. Add a **brief reading guide** (2–4 sentences covering reading direction, main layers, and key branches—no promotional copy).
-3. List **Open Questions / Unspecified Details** for any ambiguous relationships that were intentionally left unassumed.
+1. **Understand and distill**: Never dump 7 library names into one box. Distill each node to **Component Name + 3–5 word responsibility** (max 2 short lines).
+2. **Facts only, zero hallucination**: Every component, store, protocol, and connector must trace directly to the source.
+3. **Engineering diagram, not marketing poster**: Ban counts, percentages, latencies, QPS, KPIs, and slogans unless explicitly requested.
+4. **90/10 Color Discipline**: Keep 90% of the canvas in paper + crisp charcoal ink + pure white nodes. Reserve 1 primary accent (and at most 1 secondary boundary/alert accent) strictly for the critical flow or security boundary—never paint every group a different pastel.
+5. **Kill nested boxes (Max 2 enclosure levels)**: Use open hairline brackets, left-rail vertical layer labels, negative space, or subtle background bands for layers instead of 3–4 nested bordered rectangles.
+6. **3-Tier Visual Weight**: Visually separate **L1 Core Engine** (solid dark-ink header bar or fine diagonal hatch fill), **L2 Active Modules** (pure white card + subtle 2px ink-hatch offset shadow), and **L3 External / Opt-in Services** (unfilled dashed outline + muted graphite ink).
+7. **Editorial Title Block & Marginalia**: Replace boxed top-right `LEGEND` widgets with a clean architectural masthead, a single-line bottom legend rail, and numbered marginalia callouts (`① ② ③`) in open margin space.
 
 ## 6-Point Verification Gate
 
 Before delivering any diagram, verify all six gates:
 
 1. **Source-traceable**: Every component, store, model, and connector traces directly to the source with zero invented infrastructure.
-2. **Directional integrity**: The primary path reads clearly from entry to exit within 5–10 seconds, and every arrowhead direction is verified.
-3. **Semantic clarity**: Data flow, sync calls, async events, control flow, and dependencies are clearly distinguished; data objects are not confused with services.
-4. **Branch completeness**: Real conditional branches, merges, and failure fallbacks are preserved rather than flattened into a fake linear chain.
-5. **Zero noise**: No unrequested metrics, KPIs, buzzwords ("enterprise-grade", "end-to-end closed loop", "AI-powered"), sparkles, mascots, or decorative filler.
-6. **Typographic & visual legibility**: All labels (including exact product/model names and any CJK text) are accurately spelled, uncropped, non-overlapping, and readable at the target display size.
-
-## Gotchas
-
-- **Never trust a pretty render**: Image generation models frequently duplicate nodes, flip arrows, garble text (especially CJK or camelCase identifiers), and hallucinate familiar cloud icons. Always audit the rendered image pixel-by-pixel against your extracted spec.
-- **Do not flatten non-linear architectures into a pipeline**: Event-driven systems, RAG platforms (offline indexing vs. online query), and control/data plane architectures break semantically if forced into a single left-to-right chain.
-- **Do not turn the supporting layer into arrow spaghetti**: Only place genuinely shared cross-cutting capabilities (e.g., model services, shared storage, orchestration) in the supporting layer, and connect them via clean, minimal dependency links or subtle scoped badges rather than dozens of crossing arrows.
-- **Do not leak report metrics into architecture nodes**: Technical reports often pair component descriptions with benchmark numbers (e.g., "1024-dim", "98.4% precision", "42ms"). Strip those metrics from overview architecture diagrams unless explicitly requested.
-- **Do not sacrifice readability for handwriting**: A subtle handwritten feel is acceptable for the main title, but node labels, edge annotations, and technical terms must use clean, legible sans-serif typography.
+2. **Directional integrity**: Primary path reads clearly within 5–10 seconds, and every arrowhead origin/destination is verified against the real code or spec.
+3. **Semantic clarity**: Local sync calls (solid), async/opt-in external calls (dashed), and IPC/bus rails are unmistakably distinct.
+4. **Anti-Visio visual hierarchy**: Max 2 box nesting levels, 90/10 ink-to-accent contrast, clear L1/L2/L3 weight hierarchy, and zero boxed corner legend chrome.
+5. **Zero noise**: No unrequested KPIs, counts, buzzwords, sparkles, mascots, or decorative clutter.
+6. **Typographic legibility**: Every label is accurately spelled, uncropped, non-overlapping, and razor-sharp at presentation scale.

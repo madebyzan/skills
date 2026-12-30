@@ -1,92 +1,62 @@
 ---
 name: handdrawn-architecture-diagram
-description: Create rigorous, publication-grade software, data, and AI architecture diagrams with a refined hand-inked architectural visual language. Use when turning technical reports, design docs, RFCs, READMEs, workflows, or verbal system descriptions into clear architecture diagrams, auditing existing diagrams against source specs, or generating monograph-grade vector or illustrated diagrams instead of generic Visio/AI infographics.
+description: Create jaw-dropping, publication-grade software, data, and AI architecture diagrams using code-native renderers (Precision SVG, Interactive HTML/SVG Signal Flow, 2.5D Axonometric Exploded Stacks, or Three.js/WebGL 3D Topologies) with optional editorial illustration support. Works with ANY text or coding LLM without requiring image generation tools.
 ---
-# Hand-drawn Architecture Diagram (v2)
+# Architecture Diagram Studio (v3 — Code-Native & Multi-Archetype)
 
-Translate real technical systems into **architecturally accurate, legible, publication-grade hand-inked diagrams**. Accuracy always governs aesthetics: the visual language exists to clarify boundaries, responsibilities, and flow—never to embellish, invent, or distort engineering facts.
+Translate real technical systems into **architecturally accurate, visually unforgettable diagrams**. Never default to a flat, generic 4-row Visio flowchart—match the system's real topology to a deliberate visual archetype and render it natively in code so **any LLM** (with or without image generation) can deliver retina-sharp, deterministic, interactive, exportable architecture diagrams.
 
-**Priority hierarchy**: `Architecture Accuracy > Relational Legibility > Visual Hierarchy > Hand-Inked Craft`.
+**Priority hierarchy**: `Architecture Accuracy > Topology-Archetype Fit > Spatial & Typographic Hierarchy > Material Craft`.
 
-## When to Use
+## Core Paradigm Shift (v3)
 
-- Turning a design doc, RFC, README, codebase audit, or verbal walkthrough into a clean system architecture diagram.
-- Extracting a structured architecture specification before rendering a complex multi-layer or distributed system.
-- Producing editorial, monograph-grade hand-inked diagrams (via **Hand-Inked Vector SVG/HTML** as default for complex systems, or **Editorial Raster Illustration** for compact concept plates) instead of generic Visio boxes or glossy AI infographics.
-- Auditing an existing or AI-generated architecture diagram against its source specification for hallucinated components, wrong arrow directions, or visual clutter.
+1. **Code-Native First (Model-Agnostic)**: Default to deterministic code renderers (**Precision SVG**, **Interactive HTML/SVG**, **2.5D CSS/SVG Axonometric Cutaway**, or **Three.js/WebGL**) instead of raster image generation. Every label is razor-sharp, every arrow is 100% verified, and any coding/text LLM can execute the skill.
+2. **Topology-Driven Archetypes (No One-Size-Fits-All Box Grids)**: Different architectures demand fundamentally different visual forms—never cram every system into stacked rectangles.
+3. **Exhibition-Grade Craft**: Replace flat Visio grids with spatial depth (floating 2.5D planes or 3D stacks), architectural leader lines, kinetic signal pulses, 90/10 monochrome-to-accent contrast, and editorial typography.
 
-## Reference Routing
+## Step 1: Match System Topology to Visual Archetype
 
-Load only the files needed for the current task to keep context focused:
+Before choosing colors or writing code, classify the architecture and select its matching visual archetype:
 
-| Task Context | File to Load |
-| --- | --- |
-| Fact modeling, topology selection, node/edge semantics, complexity budgets, incomplete-source rules, and audit checklist | `references/architecture-method.md` |
-| Engine selection, 3 design presets (Monograph Ink / Architectural Blueprint / Editorial Sketch), 90/10 color discipline, anti-Visio laws, and Rough.js/SVG craft | `references/visual-language.md` |
-| Copy-ready generation prompts (raster & vector), style boosters, negative constraints, spec-first prompts, and post-generation review prompts | `references/prompt-library.md` |
-| Structured intake or pre-render specification worksheet | `templates/architecture-brief.md` |
-| End-to-end worked example showing source extraction, exclusions, and final prompt | `examples/support-qa-pipeline.md` |
+| System Topology | Mandatory Visual Archetype | Best Code Renderer |
+| --- | --- | --- |
+| **Full-Stack / Desktop / OS / Layered Platform** (e.g., Tauri/Electron app, cloud platform) | **2.5D Axonometric Exploded Stack** or **3D Interactive Glass Stack** — use Z-axis elevation for UI / Core / Runtime / Storage planes with external protocols docking on the perimeter | HTML + CSS 3D / SVG Axonometric, or Three.js/WebGL |
+| **AI / RAG / Data Processing Pipeline** | **Swiss Signal-Flow Schematic** — horizontal metro/circuit flow with weighted paths, explicit filter/branch gates, and minimal box chrome | Interactive HTML + SVG Signal Flow |
+| **Security Gateway / Protocol / Multi-Client Boundary** (e.g., MCP OAuth, Zero-Trust) | **Concentric Trust Boundary / Optical Aperture Bus** — inner vault, guarded gates, perimeter clients, live pass/reject packets | Interactive HTML + SVG |
+| **Microservices / Event-Driven Mesh** | **Hub-and-Bus Radial Topology** — central event spine or radial hub with zero crossing spaghetti wires | Precision SVG or Interactive HTML + SVG |
+| **Static README / RFC / Paper Figure** | **Editorial Technical Monograph SVG** — asymmetric golden-ratio layout, max 2 enclosure levels, 1-bit micro-schematics, leader-line marginalia | Standalone Precision SVG |
 
-## Rendering Engine Selection (Critical)
+## Step 2: Select Rendering Engine
 
-Do **not** force raster image generation models to draw dense 15-node orthogonal flowcharts—they routinely swap arrows, misspell technical terms, and produce stiff Visio-with-beige-filter layouts. Route by structural complexity:
+| Renderer | When to Choose | Output Characteristics |
+| --- | --- | --- |
+| **R1 — Precision SVG** | Static docs, GitHub READMEs, RFCs, print/PDF embedding | Zero external JS dependencies, crisp vector scaling, deterministic routing |
+| **R2 — Interactive HTML + SVG Signal Flow** | Web docs, interactive explainers, architecture reviews | Animated directional signal pulses, flow-scenario filters, click-to-inspect paths, 1-click SVG export |
+| **R3 — 2.5D Axonometric Exploded Stack (Default for Layered Systems)** | Desktop apps, full-stack systems, product architecture pages | True spatial depth with floating translucent planes, interactive Explode/Flat toggle, hairline leader lines, zero nested-box clutter |
+| **R4 — Three.js / WebGL 3D Topology** | Hero demos, launches, investor pitches, complex spatial meshes | Orbit rotation, real lighting/depth, 3D particle flows (always pair with clean HTML HUD labels so typography stays crisp) |
+| **R5 — Editorial Raster Illustration (Optional)** | Only when image generation is available AND the diagram is a compact 5–8 node conceptual blog hero | Pen-and-wash monograph illustration; never use for >8-node dense routing |
 
-### Engine A: Hand-Inked Vector (SVG / HTML + Rough.js) — **Default for Complex Systems (> 8 Nodes)**
+## Step 3: Fact Extraction & Verification Protocol
 
-Use whenever the system has **> 8 primary nodes**, exact protocol/crate/library names, CJK or bilingual labels, dense cross-layer routing, or needs to be maintained in docs/websites:
+1. **Extract before designing**: Identify system boundaries, core layers/stages, active components, data stores, external actors, exact protocols, and opt-in vs. always-local invariants. Tag every fact as `explicit`, `inferred` (structural grouping only), or `unknown`.
+2. **Distill ruthlessly**: Cap overview diagrams at **8–14 primary focal nodes**. Every node carries only **Component Name + 3–5 word role** (move detailed module paths, crate lists, and library stacks into the interactive inspector panel or marginalia—never dump 7 library names onto a diagram card).
+3. **Zero hallucination & zero KPIs**: Never invent databases, queues, gateways, or connections absent from the source. Never include unrequested counts, percentages, latencies, or marketing slogans.
 
-1. **Deterministic topology**: 100% accurate orthogonal routing, exact arrowheads, and zero hallucinated or swapped connections.
-2. **Authentic hand-inked craft**: Use subtle double-pass organic strokes (`Rough.js` or fine SVG displacement filters on borders/paths only—never on text), architectural cross-hatching shadows (`///`), crisp pure-white cards over warm paper or dot-matrix vellum, and razor-sharp typography.
-3. **Interactive & exportable**: Can include preset switching (e.g., Monograph Ink vs. Architectural Blueprint) and 1-click SVG/PNG export when delivered as a standalone HTML preview.
+## Step 4: Aesthetic & Layout Standards (See `references/visual-language.md`)
 
-### Engine B: Editorial Monograph Raster Illustration — **For Compact Concept Plates (5–8 Hero Nodes)**
-
-Use for high-impact blog headers, executive overviews, or conceptual plates with **<= 8 core nodes**:
-
-1. Drop rigid equal-height Visio grids; embrace true technical-monograph pen-and-wash composition with bold focal hierarchy, 1-bit micro-schematics, and 90/10 ink-to-accent contrast.
-2. Always run the **6-Point Verification Gate** after generation and fix any P0 routing/text defects before delivery.
-
-## Operating Modes
-
-### Mode 1: Direct Diagram Generation (Default)
-
-1. **Extract facts**: Read the full source material and identify system boundaries, nodes, edges, data objects, branches, shared supporting capabilities, and unknowns. Tag every fact internally as `explicit`, `inferred` (safe structural grouping only), or `unknown`.
-2. **Choose topology & engine**: Match layout to actual architecture (layered, pipeline, service topology, event-driven, data/RAG, control/data plane) and select **Engine A (Vector)** for > 8 nodes or **Engine B (Raster)** for <= 8 hero concepts.
-3. **Apply Anti-Visio Craft**: Follow the 5 Anti-Visio Layout Laws in `references/visual-language.md` (max 2 enclosure levels, 90/10 color discipline, 3-tier visual weight, 1-bit micro-schematics, editorial title block + marginalia).
-4. **Verify**: Run the **6-Point Verification Gate** against the source material before delivering.
-
-### Mode 2: Spec-First (High-Complexity or Ambiguous Systems)
-
-Use when the system exceeds ~15 primary nodes, mixes offline and online paths, or contains ambiguous source material:
-
-1. Fill out `templates/architecture-brief.md` first.
-2. Partition content into **Overview Diagram (must show, 8–12 nodes)** vs. **Detail Sub-Diagrams (zoom in separately)**.
-3. Surface all `unknown` relationships as **Open Questions** before rendering.
-
-### Mode 3: Technical & Visual Review (Audit)
-
-Classify defects strictly by severity and fix **P0** before **P1/P2**:
-- **P0 (Architecture Defect)**: Hallucinated components/infra, inverted/swapped arrow directions, conflated relation types, missing branches/fallbacks, or distorted technical terms.
-- **P1 (Information Design Defect)**: Unreadable flow (> 10s to parse main path), > 2 nested box layers, muddy all-pastel palette with no focal point, overcrowded nodes (> 2 lines or library dumps), or leaked unrequested KPIs/marketing copy.
-- **P2 (Visual Craft Defect)**: Generic top-right `LEGEND` box, underlined Arial headers, uniform box weights, crossed arrows, or garbled typography.
-
-## Core Rules
-
-1. **Understand and distill**: Never dump 7 library names into one box. Distill each node to **Component Name + 3–5 word responsibility** (max 2 short lines).
-2. **Facts only, zero hallucination**: Every component, store, protocol, and connector must trace directly to the source.
-3. **Engineering diagram, not marketing poster**: Ban counts, percentages, latencies, QPS, KPIs, and slogans unless explicitly requested.
-4. **90/10 Color Discipline**: Keep 90% of the canvas in paper + crisp charcoal ink + pure white nodes. Reserve 1 primary accent (and at most 1 secondary boundary/alert accent) strictly for the critical flow or security boundary—never paint every group a different pastel.
-5. **Kill nested boxes (Max 2 enclosure levels)**: Use open hairline brackets, left-rail vertical layer labels, negative space, or subtle background bands for layers instead of 3–4 nested bordered rectangles.
-6. **3-Tier Visual Weight**: Visually separate **L1 Core Engine** (solid dark-ink header bar or fine diagonal hatch fill), **L2 Active Modules** (pure white card + subtle 2px ink-hatch offset shadow), and **L3 External / Opt-in Services** (unfilled dashed outline + muted graphite ink).
-7. **Editorial Title Block & Marginalia**: Replace boxed top-right `LEGEND` widgets with a clean architectural masthead, a single-line bottom legend rail, and numbered marginalia callouts (`① ② ③`) in open margin space.
+Enforce the **5 Exhibition-Grade Craft Rules**:
+1. **No Flat Box-in-Box Grids**: Express layers via Z-axis planes (2.5D/3D), open left-rail datum bands, or architectural leader lines—max 2 enclosure levels.
+2. **90/10 Material & Color Contrast**: 90% sunlit gallery white / warm cotton / architectural vellum + crisp deep ink; reserve 1 primary focal accent (e.g., Cobalt `#014FC1` or Industrial Vermilion `#EA580C`) strictly for active signal paths and primary boundaries.
+3. **Living Flow Over Dead Wires**: In HTML/SVG/WebGL outputs, replace static black spaghetti lines with clean bus channels, flow-scenario selectors (e.g., *"Trace Auth Flow"*, *"Trace Local Search"*), and animated directional signal pulses.
+4. **Architectural Title Block & Bottom Rail**: Top-left editorial masthead (display title + mono topology subtitle, no underline); bottom hairline legend rail + numbered marginalia (`① ② ③`). Ban floating top-right `LEGEND` boxes.
+5. **1-Bit Micro-Schematics & Crisp Typography**: Use razor-sharp HTML/SVG typography (`Plus Jakarta Sans` + `Inter` + `JetBrains Mono`) and minimalist 1-bit technical symbols—never blurry WebGL text, emojis, neon glows, or glossy AI gradients.
 
 ## 6-Point Verification Gate
 
 Before delivering any diagram, verify all six gates:
-
-1. **Source-traceable**: Every component, store, model, and connector traces directly to the source with zero invented infrastructure.
-2. **Directional integrity**: Primary path reads clearly within 5–10 seconds, and every arrowhead origin/destination is verified against the real code or spec.
-3. **Semantic clarity**: Local sync calls (solid), async/opt-in external calls (dashed), and IPC/bus rails are unmistakably distinct.
-4. **Anti-Visio visual hierarchy**: Max 2 box nesting levels, 90/10 ink-to-accent contrast, clear L1/L2/L3 weight hierarchy, and zero boxed corner legend chrome.
-5. **Zero noise**: No unrequested KPIs, counts, buzzwords, sparkles, mascots, or decorative clutter.
-6. **Typographic legibility**: Every label is accurately spelled, uncropped, non-overlapping, and razor-sharp at presentation scale.
+1. **Source-traceable**: Zero hallucinated components, stores, protocols, or cloud paths.
+2. **Directional & flow integrity**: Every local sync call, IPC rail, external protocol, and opt-in network path originates and terminates at the exact verified component.
+3. **Archetype fit**: Layout matches the real system topology (not a generic 4×4 rectangle grid).
+4. **Zero visual clutter**: No crossing text, no >2 nested boxes, no muddy 4-pastel palette, no library dumps inside cards.
+5. **Interactive & responsive**: Every control, flow filter, explode toggle, and inspector works with zero console errors.
+6. **Instant 3-second comprehension**: System boundary, core engine weight, and primary flow read immediately at normal viewing scale.

@@ -1,82 +1,77 @@
-# Prompt Library — Publication-Grade Architecture Prompts (v2)
+# Prompt Library — Code-Native Architecture Renderers (v3)
 
 Always extract and verify the architecture facts first (`references/architecture-method.md`).
-**Engine Rule**: If the diagram has **> 8 primary nodes** or dense cross-layer routing, use **Engine A (Prompt B — Hand-Inked Vector SVG/HTML)** by default. Use **Engine B (Prompt A — Raster Illustration)** only for compact 5–8 node editorial plates.
+Select the prompt matching your chosen **Code-Native Renderer (R1–R4)** so **any LLM** (with or without image generation) can build an exhibition-grade diagram.
 
 ---
 
-## A. Master Raster Prompt (Engine B — Compact 5–8 Hero Nodes Only)
+## A. Renderer R3 Prompt — 2.5D German Architectural Exploded Stack (Default for Layered Systems)
 
 ```text
-Create a publication-grade technical monograph architecture plate titled "{Diagram Title}". This is an architectural engineering illustration in the tradition of Stripe Press and German technical drafting—NOT a PowerPoint flowchart, NOT a Visio diagram, and NOT a glossy AI infographic.
+Build a self-contained, exhibition-grade 2.5D Architectural Exploded Stack diagram in HTML + CSS 3D + Precision SVG for "{System Name}".
 
-[ARCHITECTURE SPECIFICATION]
-Diagram Title: {Diagram Title}
-Subtitle: {Concise 4–7 word topology subtitle}
-System Boundary: {What is inside vs. outside}
-Core Layers / Stages (5–8 hero nodes max; each node = Name + 3–5 word role):
-{Structured node list}
-External / Opt-in Actors: {Receded dashed nodes outside boundary}
-Verified Connectors (exact From -> To, solid local vs. dashed opt-in, 1–2 word label):
-{Verified edge list}
+[VERIFIED ARCHITECTURE]
+System Boundary: {Inside vs. Outside}
+Architectural Planes (Top to Bottom — max 4 planes, each node = Name + 3–5 word role, plus exact code path for the inspector):
+- Plane IV (Presentation): {nodes}
+- Plane III (Core Engine — L1 focal spine): {nodes}
+- Plane II (Local Runtimes / Workers): {nodes}
+- Plane I (Persistence Foundation): {nodes}
+Perimeter / External Docks (Right side, outside local boundary): {external protocols & opt-in services}
+Interactive Flow Scenarios (3–5 verified end-to-end paths):
+{List exact node-to-node call chains and protocol labels}
 
-[VISUAL DIRECTION — MONOGRAPH INK PRESET]
-Warm ivory cotton paper (#FBF9F4) with ultra-subtle cold-press fiber grain. 90% monochrome ink-on-paper: deep charcoal fine-nib pigment liner (#18181B), pure white elevated component cards (#FFFFFF) with crisp 2px diagonal cross-hatched offset shadows, and graphite secondary ink (#52525B). Use ONLY ONE primary focal accent ({Cobalt #014FC1 / Vermilion #D9480F}) strictly on the primary data spine and key boundary highlights—never paint every group a different pastel color.
-
-[ANTI-VISIO LAYOUT RULES]
-- Maximum 2 levels of box enclosure: divide layers using open architectural hairline brackets or subtle background bands, NEVER nested colored boxes inside boxes.
-- 3-tier visual weight: L1 Core Engine uses a solid dark-ink top accent bar or fine diagonal hatching; L2 active nodes are crisp white ink-bordered cards; L3 external/opt-in services are unfilled dashed graphite outlines.
-- Include minimalist 1-bit technical pen micro-schematics inside 2–3 landmark nodes (e.g., tiny cylinder stack, keyhole lock, waveform) to aid instant visual scanning.
-- Clean architectural masthead at top-left (no underline). Single-line hairline legend rail at the bottom edge (NEVER a floating boxed LEGEND in the top-right corner).
-- Generous 8–10% outer margins, clean orthogonal connectors with crisp arrowheads, zero crossing lines.
-
-[STRICT PROHIBITIONS]
-No counts, percentages, latencies, QPS, KPIs, or marketing slogans. No 4-color pastel box grids, no boxed corner legends, no glossy gradients, no neon glows, no 3D cards, no glowing brains, no robot mascots, no emojis, no childish doodles, no invented components or arrows.
+[EXHIBITION VISUAL CRAFT — GERMAN ARCHITECTURAL CUTAWAY]
+1. Sunlit gallery-white (#FFFFFF) and etched dot-matrix vellum (#FAFAFA) backdrop with crisp technical ink (#0D0E11), anodized cobalt (#014FC1) primary spine, emerald (#059669) local trust indicators, and vermilion (#EA580C) external boundary accents.
+2. Render the 4 system layers as floating translucent architectural planes in true 2.5D isometric/axonometric perspective with hairline structural mullions, crisp elevation index ticks (Z-axis scale), and subtle depth shadows—ZERO flat box-in-box nesting.
+3. Include interactive controls:
+   - View mode toggle: "2.5D Exploded Cutaway" vs. "2D Technical Elevation"
+   - Layer spread slider to physically separate or compress the floating architectural planes
+   - Flow Scenario pills (All Flows + 3–4 concrete end-to-end traces) that dim unrelated nodes and animate directional signal pulses along the exact verified route
+   - Click any module or plane to inspect its exact repo path, responsibility, and invariants in a clean architectural side drawer (keep the main canvas clutter-free!)
+4. Top-left editorial masthead (title + mono topology subtitle, no underline). Bottom single-line hairline legend rail + numbered marginalia (① ② ③). Never use a top-right boxed LEGEND.
+5. Zero external JS dependencies (pure HTML + CSS + SVG + Tailwind) so it renders reliably offline and in any browser sandbox.
 ```
 
 ---
 
-## B. Hand-Inked Vector Spec Prompt (Engine A — Default for > 8 Nodes)
-
-Use this prompt when instructing an agent or developer to build a deterministic, interactive, exportable hand-inked SVG/HTML architecture diagram (e.g., with `Rough.js` + crisp SVG typography):
+## B. Renderer R4 Prompt — Three.js / WebGL Interactive 3D Architecture Sandbox
 
 ```text
-Build a self-contained, publication-grade Hand-Inked Architecture Diagram in HTML + SVG (using Rough.js for subtle organic pen strokes and cross-hatching, while keeping all SVG/HTML typography razor-sharp).
+Build a self-contained interactive 3D architecture visualization using Three.js (r128) + crisp HTML HUD overlays for "{System Name}".
 
-[ARCHITECTURE SPECIFICATION]
-{Paste verified boundaries, nodes (Name + 3–5 word role), and exact edge list}
+[VERIFIED ARCHITECTURE]
+{Paste verified planes/nodes/edges/flow scenarios}
 
-[DESIGN SYSTEM — MONOGRAPH INK + ARCHITECTURAL BLUEPRINT SWITCHER]
-1. Provide a clean top-right preset toggle between "Monograph Ink" (warm cotton paper #FBF9F4, charcoal ink #18181B, cobalt #014FC1 focal spine, diagonal hatch shadows) and "Architectural Blueprint" (dot-matrix vellum #FAFAFA, crisp drafting ink #0D0E11, Prussian cobalt #014FC1, vermilion #EA580C boundary).
-2. Enforce all 5 Anti-Visio Laws:
-   - Max 2 levels of enclosure: use open left-rail vertical layer titles and hairline horizontal datum dividers instead of nested colored boxes.
-   - 3-tier visual weight: L1 Core Engine with dark-ink header bar / fine hatching; L2 Active Modules as pure white cards with 3px diagonal hatch offset shadow; L3 External / Opt-in services as unfilled dashed graphite outlines.
-   - 1-bit technical pen micro-icons inside landmark nodes (canvas grid, cylinder DB, keyhole vault, waveform, browser tab).
-   - Editorial masthead at top-left (title + subtitle) and a single-line hairline legend rail at the bottom—no floating corner legend box.
-   - Numbered marginalia notes (① ② ③) along the right/bottom margin explaining critical architectural invariants.
-3. Orthogonal bus routing: every connector must land cleanly on node edges with SVG arrowheads, zero text overlap, and exact directional integrity.
-4. Include a working "Export SVG" button and click-to-highlight path tracing so hovering/clicking any component illuminates its upstream and downstream dependencies.
+[3D ARCHITECTURAL CRAFT]
+1. Light gallery studio lighting (soft ambient + directional key light + subtle floor grid on #FAFAFA), frosted architectural glass planes for each system layer, crisp metallic/cobalt structural spines for the core engine, and dashed perimeter docks for external/opt-in services.
+2. Smooth pointer drag-to-orbit camera, scroll zoom, "Explode / Stack" toggle, camera angle presets (Isometric / Front Elevation / Top-Down), and Flow Scenario buttons that launch glowing 3D signal pulses along verified call trajectories.
+3. Render all node titles and technical annotations via projected crisp HTML/CSS HUD overlays (never blurry WebGL canvas textures). Clicking any 3D node opens a clean architectural inspector card.
 ```
 
 ---
 
-## C. Negative Constraints Block (For Raster Image Generation)
+## C. Renderer R1/R2 Prompt — Precision Editorial SVG / Signal-Flow Schematic
 
 ```text
-No Visio flowchart look, no PowerPoint template, no 4-color muddy pastel boxes, no 3-or-4-level nested boxes, no top-right boxed LEGEND widget, no underlined Arial title, no glossy AI infographic, no neon glow, no luminous gradients, no glassmorphism, no 3D UI cards, no metallic textures, no robot mascots, no glowing brains, no emoji, no sparkles, no childish doodles, no invented infrastructure, no invented KPIs or counts, no crossing arrows, no garbled text.
+Build a self-contained HTML + Precision SVG architecture diagram for "{System Name}" using the "{Monograph Ink / Kinetic Signal-Flow}" style.
+
+[VERIFIED ARCHITECTURE]
+{Paste verified topology, nodes (Name + 3–5 word role), and exact edge list}
+
+[CRAFT RULES]
+1. Zero external JS dependencies (inline deterministic double-pass hand-inked SVG math if Monograph Ink is chosen; razor-sharp SVG text always).
+2. 90/10 monochrome-to-accent contrast: 90% warm cotton/vellum + deep charcoal ink + pure white elevated cards with 45-degree diagonal cross-hatch shadows; 10% single focal accent strictly on the primary spine/boundary.
+3. Max 2 levels of box enclosure (use open left-rail labels and hairline dividers instead of nested colored boxes).
+4. Include click-to-trace path highlighting, 1-bit technical pen micro-icons, bottom hairline legend rail + marginalia (① ② ③), and a working 1-click "Export SVG" button.
 ```
 
 ---
 
-## D. Post-Generation Technical & Visual Audit Prompt
+## D. Optional Renderer R5 Prompt — Compact Editorial Raster Plate (5–8 Hero Nodes Only)
+
+Use **only** when image generation is available and the diagram has `<= 8` hero concepts:
 
 ```text
-Act as a principal software architect and editorial information designer. Audit this architecture diagram strictly against the source specification and v2 Visual Language:
-
-1. [P0 — Architecture & Routing] Are any components, stores, or protocols hallucinated? Is every arrow origin, destination, and direction (solid local vs. dashed opt-in) 100% accurate?
-2. [P1 — Anti-Visio Hierarchy] Are there more than 2 levels of box nesting? Did muddy multi-pastel fills replace 90/10 ink-to-accent contrast? Do L1/L2/L3 weights clearly separate core vs. active vs. external?
-3. [P1 — Information Hygiene] Did any unrequested metrics, counts, slogans, or 7-item library dumps leak into nodes?
-4. [P2 — Editorial Craft] Is there a boxed corner LEGEND or underlined header? Are any labels misspelled, cramped, or crossed by connectors?
-
-List defects grouped by P0 / P1 / P2 with exact fixes first.
+Create a publication-grade technical monograph architecture plate titled "{Diagram Title}" on warm ivory cotton paper (#FBF9F4). 90% deep charcoal fine-nib ink (#18181B) and pure white elevated architectural plates with crisp diagonal cross-hatched shadows; use ONLY ONE primary accent ({Cobalt #014FC1 / Vermilion #D9480F}) for the main flow spine. Avoid flat Visio grids: use an architectural axonometric cutaway or asymmetric editorial composition with 1-bit micro-schematics, clean leader lines, zero nested pastel boxes, no top-right legend box, no counts/KPIs, no neon glows, no 3D glossy cards, and exact verified arrows.
 ```

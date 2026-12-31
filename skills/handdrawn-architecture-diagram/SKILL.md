@@ -1,6 +1,6 @@
 ---
 name: handdrawn-architecture-diagram
-description: Design and render professional, English-first, hand-drawn software architecture diagrams from a typed JSON IR compiled deterministically into interactive SVG/HTML (zero image-generation models). Use when the user asks for a hand-drawn, whiteboard, or Excalidraw-style architecture diagram for a codebase, system design, RFC, or README.
+description: Design and render professional, English-first, hand-drawn software architecture diagrams from a typed JSON IR compiled deterministically into interactive SVG/HTML (zero image-generation models), with high-contrast Light & Dark themes and font-embedded SVG/2× PNG export. Use when the user asks for a hand-drawn, whiteboard, or Excalidraw-style architecture diagram for a codebase, system design, RFC, or README.
 ---
 
 # Hand-Drawn Software Architecture Diagram
@@ -13,9 +13,9 @@ Do **not** use image-generation models. Every box, boundary, connector, label, a
 
 1. **Ground Every Fact Before Drawing**: Inspect the real repository, docs, or user spec first. Never invent services, ports, protocols, crates, or paths. Explicitly note retired or disabled-by-default paths when relevant.
 2. **English-First Architecture Labels**: Default to crisp, idiomatic English for all diagram titles, layer headers, component names, tech subtitles, and edge pills unless the user explicitly asks for another language.
-3. **Pure-White Whiteboard Default + Watercolor Toggle**:
-   - **Whiteboard (default)**: Pure `#ffffff` background (no dot grid), crisp color-coded markers, diagonal hachure accents, and double-pass hand-inked strokes.
-   - **Watercolor (secondary toggle)**: Warm `#f5efe4` paper ground with translucent watercolor zone washes and soft header swipes.
+3. **High-Contrast Light & Dark Dual Themes**:
+   - **Light (default)**: Pure `#ffffff` whiteboard canvas (no dot grid), crisp color-coded markers, diagonal hachure accents, and double-pass hand-inked strokes.
+   - **Dark (toggle)**: Deep charcoal-slate `#0f141d` canvas with tinted dark card surfaces, luminous high-contrast hand-inked strokes, and matching dark dock/drawer chrome.
 4. **Zero-Flicker Interaction**: Hovering a node only lifts the card slightly (`translateY(-2px)`) and shows its soft focus ring—**never** dim sibling nodes or edges on hover. Focus dimming happens only on explicit click or invariant-toggle mode.
 5. **Font-Embedded Export Fidelity**: Standalone SVG and 2× PNG exports must inline base64 `@font-face` rules (`Caveat`, `Patrick Hand`, `JetBrains Mono`) into `<svg><defs><style>` so hand-drawn typography never falls back to system fonts when exported.
 
@@ -55,11 +55,11 @@ Follow the exact schema and layout rules in `references/ir-schema.md`:
 3. Verify the rendered HTML:
    - Zero overlapping cards, labels, or connectors.
    - All nodes have accurate `path` and `desc` for the click-to-inspect drawer.
-   - Both **Whiteboard** (`#ffffff`) and **Watercolor** (`#f5efe4`) modes read cleanly.
+   - Both **Light** (`#ffffff`) and **Dark** (`#0f141d`) modes have crisp legibility across cards, edges, pills, and legend.
    - **Export SVG** and **Export 2× PNG** preserve `Caveat`, `Patrick Hand`, and `JetBrains Mono` via `buildPortableSvgString()`.
 
 ## Reference Files
 
-- `references/ir-schema.md` — Complete JSON IR specification, tone palette, icon catalog, and corridor geometry rules.
-- `templates/ir-handdrawn-renderer.html` — Production zero-dependency SVG/HTML compiler with dual themes, inspector drawer, pan/zoom, and font-embedded SVG/PNG export.
+- `references/ir-schema.md` — Complete JSON IR specification, Light/Dark tone palette, icon catalog, and corridor geometry rules.
+- `templates/ir-handdrawn-renderer.html` — Production zero-dependency SVG/HTML compiler with Light/Dark themes, inspector drawer, pan/zoom, and font-embedded SVG/PNG export.
 - `examples/knovum-architecture.ir.json` — Complete production reference IR for a local-first Tauri 2 + Rust + Python desktop application.

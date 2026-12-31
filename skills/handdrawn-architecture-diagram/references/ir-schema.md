@@ -1,6 +1,6 @@
 # Architecture JSON IR Reference
 
-The deterministic renderer (`templates/ir-handdrawn-renderer.html`) consumes a single JSON object (`ARCHITECTURE_IR`) and compiles it into a hand-inked `1680×1020` interactive SVG.
+The deterministic renderer (`templates/ir-handdrawn-renderer.html`) consumes a single JSON object (`ARCHITECTURE_IR`) and compiles it into a hand-inked `1680×1020` interactive SVG with synchronized **Light** (`#ffffff`) and **Dark** (`#0f141d`) themes.
 
 ## Top-Level Structure
 
@@ -14,9 +14,9 @@ The deterministic renderer (`templates/ir-handdrawn-renderer.html`) consumes a s
     "securityButtonLabel": "Security Invariant"
   },
   "legend": [
-    { "label": "Local IPC / Data Flow", "stroke": "#4338ca", "width": 2.2 },
-    { "label": "Optional Cloud (Off by Default)", "stroke": "#b91c1c", "width": 2.0, "dashed": true },
-    { "label": "Security Invariant", "stroke": "#b91c1c", "width": 2.6, "ink": "#991b1b" }
+    { "label": "Local IPC / Data Flow", "tone": "indigo", "width": 2.2 },
+    { "label": "Optional Cloud (Off by Default)", "tone": "crimson", "width": 2.0, "dashed": true },
+    { "label": "Security Invariant", "tone": "crimson", "width": 2.6, "emphasis": true }
   ],
   "boundaries": [],
   "nodes": [],
@@ -29,7 +29,18 @@ The deterministic renderer (`templates/ir-handdrawn-renderer.html`) consumes a s
 - `subtitle` (string, required): Single-line metadata subtitle in `JetBrains Mono` (12px) centered at `(840, 74)`.
 - `repoBase` (string, optional): Base URL prepended to each node's `path` in the click-to-inspect drawer. Omit for non-repo architectures.
 - `exportPrefix` (string, optional): Filename prefix for downloaded `.svg` and `-2x.png` files (defaults to slugified `title`).
-- `securityButtonLabel` (string, optional): Label for the security-invariant focus button in the bottom dock. The button is shown automatically only when at least one node or edge sets `security: true`.
+- `securityButtonLabel` (string, optional): Label for the security-invariant focus button in the bottom dock. Shown automatically only when at least one node or edge sets `security: true`.
+
+### `legend` Items
+Theme-aware footer legend entries rendered centered at `y: 976`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `label` | string | Legend text. |
+| `tone` | string | Tone token (`indigo`, `crimson`, `teal`, etc.) automatically resolved for both Light & Dark themes. |
+| `width` | number | Optional stroke width (default `2.2`). |
+| `dashed` | boolean | Optional dashed legend line. |
+| `emphasis` | boolean | Optional. Renders legend text in the tone's accent ink instead of muted subtitle ink. |
 
 ### `boundaries` Items
 Dashed outer frames and inner architectural layer zones.
@@ -77,18 +88,18 @@ Orthogonal or direct hand-drawn connectors with open arrowheads and floating pil
 | `dashed` | boolean | Optional. Dashed connector for optional / policy-gated egress. |
 | `security` | boolean | Optional. Thicker stroke (`2.5px`), tinted pill, and security focus filter membership. |
 
-## Tone Tokens
+## Tone Tokens (Light & Dark)
 
-| Token | Semantic Role | Whiteboard Ink | Watercolor Wash |
+| Token | Semantic Role | Light Stroke (`#ffffff`) | Dark Stroke (`#0f141d`) |
 | --- | --- | --- | --- |
-| `slate` | Outer trust frames & neutral containers | `#334155` | Warm stone |
-| `cobalt` | Presentation / UI / WebView layer | `#1d4ed8` | Soft sky blue |
-| `indigo` | Core runtime / IPC / backend services | `#4338ca` | Muted periwinkle |
-| `teal` | Local compute / workers / sidecars | `#047857` | Sage mint |
-| `ochre` | Persistence / databases / policy control | `#b45309` | Warm ochre |
-| `sky` | Browser extensions / channels / clients | `#0369a1` | Cerulean |
-| `plum` | External agent protocols (MCP / ACP) | `#7e22ce` | Muted plum |
-| `crimson` | Security invariants & opt-in cloud egress | `#b91c1c` | Soft rose |
+| `slate` | Outer trust frames & neutral containers | `#334155` | `#94a3b8` |
+| `cobalt` | Presentation / UI / WebView layer | `#1d4ed8` | `#60a5fa` |
+| `indigo` | Core runtime / IPC / backend services | `#4338ca` | `#818cf8` |
+| `teal` | Local compute / workers / sidecars | `#047857` | `#34d399` |
+| `ochre` | Persistence / databases / policy control | `#b45309` | `#fbbf24` |
+| `sky` | Browser extensions / channels / clients | `#0369a1` | `#38bdf8` |
+| `plum` | External agent protocols (MCP / ACP) | `#7e22ce` | `#c084fc` |
+| `crimson` | Security invariants & opt-in cloud egress | `#b91c1c` | `#f87171` |
 
 ## Built-In Icon Catalog
 

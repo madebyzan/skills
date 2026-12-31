@@ -7,9 +7,9 @@
     "securityButtonLabel": "0600 Invariant"
   },
   "legend": [
-    { "label": "Local IPC / Data Flow", "stroke": "#4338ca", "width": 2.2 },
-    { "label": "Policy-Gated Cloud (Off by Default)", "stroke": "#b91c1c", "width": 2.0, "dashed": true },
-    { "label": "Unix 0600 Security Invariant (Rust Core Read-Only)", "stroke": "#b91c1c", "width": 2.6, "ink": "#991b1b" }
+    { "label": "Local IPC / Data Flow", "tone": "indigo", "width": 2.2 },
+    { "label": "Policy-Gated Cloud (Off by Default)", "tone": "crimson", "width": 2.0, "dashed": true },
+    { "label": "Unix 0600 Security Invariant (Rust Core Read-Only)", "tone": "crimson", "width": 2.6, "emphasis": true }
   ],
   "boundaries": [
     { "id": "local_host", "title": "LOCAL DESKTOP HOST · TAURI 2 (macOS 14+ / Windows 10/11 · 100% Local-First)", "x": 28, "y": 88, "w": 1188, "h": 866, "tone": "slate", "outer": true, "dashed": true },

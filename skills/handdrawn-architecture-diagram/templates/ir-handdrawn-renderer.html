@@ -22,10 +22,11 @@
       font-family: var(--font-hand);
       background: #ffffff;
       color: #1c2433;
-      transition: background-color 0.25s ease;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
-    body.mode-watercolor {
-      background: #f5efe4;
+    body.mode-dark {
+      background: #0f141d;
+      color: #e2e8f0;
     }
 
     #viewport {
@@ -63,7 +64,10 @@
     }
     .arch-node:hover {
       transform: translateY(-2px);
-      filter: drop-shadow(0 5px 12px rgba(15, 23, 42, 0.10));
+      filter: drop-shadow(0 5px 12px rgba(15, 23, 42, 0.12));
+    }
+    body.mode-dark .arch-node:hover {
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
     }
     .arch-node .node-ring {
       opacity: 0;
@@ -79,11 +83,11 @@
       transition: opacity 0.22s ease;
     }
     svg.has-focus .arch-node:not(.is-focused) {
-      opacity: 0.28;
+      opacity: 0.24;
       transition: opacity 0.22s ease;
     }
     svg.has-focus .arch-edge:not(.is-focused) {
-      opacity: 0.15;
+      opacity: 0.14;
     }
 
     .txt-title { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.01em; }
@@ -112,6 +116,12 @@
       max-width: calc(100vw - 24px);
       flex-wrap: nowrap;
       justify-content: center;
+      transition: background-color 0.22s ease, border-color 0.22s ease;
+    }
+    body.mode-dark .dock {
+      background: rgba(20, 27, 39, 0.92);
+      border-color: rgba(148, 163, 184, 0.24);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
     }
     .dock-btn {
       border: 1px solid transparent;
@@ -126,15 +136,20 @@
       transition: background-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
     }
+    body.mode-dark .dock-btn { color: #cbd5e1; }
     .dock-btn:hover { background: rgba(28, 36, 51, 0.07); }
+    body.mode-dark .dock-btn:hover { background: rgba(148, 163, 184, 0.14); }
     .dock-btn.active { background: #1e293b; color: #ffffff; }
+    body.mode-dark .dock-btn.active { background: #f8fafc; color: #0f172a; }
     .dock-btn.sec-on { background: #b91c1c; color: #ffffff; }
+    body.mode-dark .dock-btn.sec-on { background: #ef4444; color: #ffffff; }
     .dock-sep {
       width: 1px;
       height: 16px;
       background: rgba(28, 36, 51, 0.16);
       margin: 0 2px;
     }
+    body.mode-dark .dock-sep { background: rgba(148, 163, 184, 0.22); }
     .hidden { display: none !important; }
 
     /* Slide-over Inspector / JSON Drawer */
@@ -152,6 +167,11 @@
       padding: 16px 18px;
       z-index: 30;
       display: none;
+    }
+    body.mode-dark .drawer {
+      background: rgba(20, 27, 39, 0.97);
+      border-color: rgba(148, 163, 184, 0.35);
+      box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.35), 0 16px 36px rgba(0, 0, 0, 0.5);
     }
     .drawer.open { display: block; }
     .drawer-head {
@@ -172,6 +192,10 @@
       color: #3730a3;
       margin-bottom: 6px;
     }
+    body.mode-dark .drawer-tag {
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+    }
     .drawer-title {
       font-family: var(--font-display);
       font-size: 26px;
@@ -179,6 +203,7 @@
       color: #0f172a;
       line-height: 1.1;
     }
+    body.mode-dark .drawer-title { color: #f8fafc; }
     .drawer-close {
       border: none;
       background: rgba(15, 23, 42, 0.06);
@@ -190,12 +215,17 @@
       color: #334155;
       flex-shrink: 0;
     }
+    body.mode-dark .drawer-close {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
     .drawer-desc {
       font-size: 15px;
       line-height: 1.5;
       color: #334155;
       margin-bottom: 12px;
     }
+    body.mode-dark .drawer-desc { color: #cbd5e1; }
     .drawer-meta {
       font-family: var(--font-mono);
       font-size: 11.5px;
@@ -206,6 +236,10 @@
       margin-bottom: 12px;
       word-break: break-all;
     }
+    body.mode-dark .drawer-meta {
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.10);
+    }
     .drawer-edges-title {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -215,6 +249,7 @@
       color: #64748b;
       margin-bottom: 6px;
     }
+    body.mode-dark .drawer-edges-title { color: #94a3b8; }
     .drawer-edges {
       list-style: none;
       margin-bottom: 12px;
@@ -224,6 +259,10 @@
       padding: 5px 0;
       border-bottom: 1px dashed rgba(51, 65, 85, 0.16);
       color: #1e293b;
+    }
+    body.mode-dark .drawer-edges li {
+      border-bottom-color: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
     }
     .drawer-link {
       display: inline-block;
@@ -235,11 +274,15 @@
       border-bottom: 1.5px dashed #1d4ed8;
       padding-bottom: 2px;
     }
+    body.mode-dark .drawer-link {
+      color: #93c5fd;
+      border-bottom-color: #93c5fd;
+    }
     .ir-pre {
       font-family: var(--font-mono);
       font-size: 11px;
       line-height: 1.48;
-      background: #0f172a;
+      background: #0b1120;
       color: #e2e8f0;
       padding: 12px;
       border-radius: 10px;
@@ -259,6 +302,11 @@
       border-radius: 999px;
       cursor: pointer;
     }
+    body.mode-dark .copy-btn {
+      border-color: #f8fafc;
+      background: #f8fafc;
+      color: #0f172a;
+    }
 
     .toast {
       position: fixed;
@@ -275,10 +323,14 @@
       transition: all 0.18s ease;
       z-index: 40;
     }
+    body.mode-dark .toast {
+      background: #f8fafc;
+      color: #0f172a;
+    }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
-<body class="mode-whiteboard">
+<body class="mode-light">
   <div id="viewport">
     <div id="scene-wrap">
       <svg id="diagram" viewBox="0 0 1680 1020" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -297,8 +349,8 @@
   </aside>
 
   <nav class="dock" aria-label="Architecture diagram controls">
-    <button class="dock-btn active" id="btnWB" type="button">Whiteboard</button>
-    <button class="dock-btn" id="btnWC" type="button">Watercolor</button>
+    <button class="dock-btn active" id="btnLight" type="button">Light</button>
+    <button class="dock-btn" id="btnDark" type="button">Dark</button>
     <span class="dock-sep"></span>
     <button class="dock-btn hidden" id="btnSec" type="button">Security Invariant</button>
     <button class="dock-btn" id="btnIR" type="button">JSON IR</button>
@@ -322,9 +374,9 @@
         securityButtonLabel: 'Security Invariant'
       },
       legend: [
-        { label: 'Internal Data / Control Flow', stroke: '#4338ca', width: 2.2 },
-        { label: 'Optional / Policy-Gated Egress', stroke: '#b91c1c', width: 2.0, dashed: true },
-        { label: 'Security Invariant', stroke: '#b91c1c', width: 2.6, ink: '#991b1b' }
+        { label: 'Internal Data / Control Flow', tone: 'indigo', width: 2.2 },
+        { label: 'Optional / Policy-Gated Egress', tone: 'crimson', width: 2.0, dashed: true },
+        { label: 'Security Invariant', tone: 'crimson', width: 2.6, emphasis: true }
       ],
       boundaries: [
         { id: 'main_host', title: 'PRIMARY RUNTIME BOUNDARY', x: 28, y: 88, w: 1188, h: 866, tone: 'slate', outer: true, dashed: true },
@@ -470,39 +522,45 @@
     }
 
     // =========================================================================
-    // 3. DUAL MATERIAL THEMES: PURE-WHITE WHITEBOARD vs. EDITORIAL WATERCOLOR
+    // 3. HIGH-CONTRAST LIGHT & DARK HAND-DRAWN THEMES
     // =========================================================================
     const THEMES = {
-      whiteboard: {
+      light: {
         bg: '#ffffff',
         titleInk: '#171f2e',
         titleSwipe: 'rgba(253, 224, 71, 0.50)',
+        cardTitleInk: '#0f172a',
         subInk: '#475569',
+        busFill: '#f5f6fb',
+        secPillBg: '#fef2f2',
         tones: {
-          slate:   { stroke: '#334155', fill: '#ffffff', zone: 'transparent', ink: '#1e293b', hatch: 'rgba(148, 163, 184, 0.22)' },
-          cobalt:  { stroke: '#1d4ed8', fill: '#ffffff', zone: 'transparent', ink: '#1e3a8a', hatch: 'rgba(96, 165, 250, 0.18)' },
-          indigo:  { stroke: '#4338ca', fill: '#ffffff', zone: 'transparent', ink: '#312e81', hatch: 'rgba(129, 140, 248, 0.18)' },
-          teal:    { stroke: '#047857', fill: '#ffffff', zone: 'transparent', ink: '#065f46', hatch: 'rgba(52, 211, 153, 0.18)' },
-          ochre:   { stroke: '#b45309', fill: '#ffffff', zone: 'transparent', ink: '#92400e', hatch: 'rgba(251, 191, 36, 0.24)' },
-          sky:     { stroke: '#0369a1', fill: '#ffffff', zone: 'transparent', ink: '#075985', hatch: 'rgba(56, 189, 248, 0.18)' },
-          plum:    { stroke: '#7e22ce', fill: '#ffffff', zone: 'transparent', ink: '#581c87', hatch: 'rgba(192, 132, 252, 0.18)' },
-          crimson: { stroke: '#b91c1c', fill: '#fffafa', zone: 'transparent', ink: '#991b1b', hatch: 'rgba(248, 113, 113, 0.24)' }
+          slate:   { stroke: '#334155', fill: '#ffffff', ink: '#1e293b', hatch: 'rgba(148, 163, 184, 0.22)' },
+          cobalt:  { stroke: '#1d4ed8', fill: '#ffffff', ink: '#1e3a8a', hatch: 'rgba(96, 165, 250, 0.18)' },
+          indigo:  { stroke: '#4338ca', fill: '#ffffff', ink: '#312e81', hatch: 'rgba(129, 140, 248, 0.18)' },
+          teal:    { stroke: '#047857', fill: '#ffffff', ink: '#065f46', hatch: 'rgba(52, 211, 153, 0.18)' },
+          ochre:   { stroke: '#b45309', fill: '#ffffff', ink: '#92400e', hatch: 'rgba(251, 191, 36, 0.24)' },
+          sky:     { stroke: '#0369a1', fill: '#ffffff', ink: '#075985', hatch: 'rgba(56, 189, 248, 0.18)' },
+          plum:    { stroke: '#7e22ce', fill: '#ffffff', ink: '#581c87', hatch: 'rgba(192, 132, 252, 0.18)' },
+          crimson: { stroke: '#b91c1c', fill: '#fffafa', ink: '#991b1b', hatch: 'rgba(248, 113, 113, 0.24)' }
         }
       },
-      watercolor: {
-        bg: '#f5efe4',
-        titleInk: '#1b2436',
-        titleSwipe: 'rgba(209, 203, 238, 0.72)',
-        subInk: '#4b5563',
+      dark: {
+        bg: '#0f141d',
+        titleInk: '#f8fafc',
+        titleSwipe: 'rgba(99, 102, 241, 0.30)',
+        cardTitleInk: '#f8fafc',
+        subInk: '#94a3b8',
+        busFill: '#171f33',
+        secPillBg: '#2b141a',
         tones: {
-          slate:   { stroke: '#4b5568', fill: 'rgba(255, 253, 248, 0.52)', zone: 'rgba(255, 252, 246, 0.45)', ink: '#263042', wash: 'rgba(226, 224, 216, 0.45)' },
-          cobalt:  { stroke: '#355c8f', fill: 'rgba(246, 250, 255, 0.92)', zone: 'rgba(213, 230, 247, 0.48)', ink: '#21426d', wash: 'rgba(203, 224, 246, 0.70)' },
-          indigo:  { stroke: '#4d4887', fill: 'rgba(248, 247, 254, 0.92)', zone: 'rgba(224, 220, 246, 0.48)', ink: '#332f69', wash: 'rgba(216, 211, 243, 0.72)' },
-          teal:    { stroke: '#2c6e5c', fill: 'rgba(245, 251, 248, 0.92)', zone: 'rgba(211, 237, 224, 0.50)', ink: '#1d5243', wash: 'rgba(200, 233, 216, 0.72)' },
-          ochre:   { stroke: '#9e6224', fill: 'rgba(254, 250, 242, 0.93)', zone: 'rgba(248, 231, 205, 0.52)', ink: '#784614', wash: 'rgba(246, 223, 188, 0.76)' },
-          sky:     { stroke: '#2b6b8c', fill: 'rgba(245, 251, 254, 0.92)', zone: 'rgba(211, 236, 246, 0.48)', ink: '#1c4f6b', wash: 'rgba(199, 230, 244, 0.72)' },
-          plum:    { stroke: '#73447d', fill: 'rgba(252, 246, 253, 0.92)', zone: 'rgba(237, 220, 242, 0.48)', ink: '#572d61', wash: 'rgba(232, 210, 238, 0.72)' },
-          crimson: { stroke: '#a83640', fill: 'rgba(254, 244, 244, 0.94)', zone: 'rgba(248, 219, 221, 0.52)', ink: '#85222b', wash: 'rgba(247, 207, 210, 0.80)' }
+          slate:   { stroke: '#94a3b8', fill: '#141a24', ink: '#cbd5e1', hatch: 'rgba(148, 163, 184, 0.14)' },
+          cobalt:  { stroke: '#60a5fa', fill: '#131b2b', ink: '#93c5fd', hatch: 'rgba(96, 165, 250, 0.16)' },
+          indigo:  { stroke: '#818cf8', fill: '#161a2e', ink: '#a5b4fc', hatch: 'rgba(129, 140, 248, 0.16)' },
+          teal:    { stroke: '#34d399', fill: '#112121', ink: '#6ee7b7', hatch: 'rgba(52, 211, 153, 0.15)' },
+          ochre:   { stroke: '#fbbf24', fill: '#211c14', ink: '#fcd34d', hatch: 'rgba(251, 191, 36, 0.16)' },
+          sky:     { stroke: '#38bdf8', fill: '#111e2b', ink: '#7dd3fc', hatch: 'rgba(56, 189, 248, 0.16)' },
+          plum:    { stroke: '#c084fc', fill: '#1e162b', ink: '#d8b4fe', hatch: 'rgba(192, 132, 252, 0.16)' },
+          crimson: { stroke: '#f87171', fill: '#241419', ink: '#fca5a5', hatch: 'rgba(248, 113, 113, 0.18)' }
         }
       }
     };
@@ -511,7 +569,7 @@
     // 4. SVG COMPILER
     // =========================================================================
     const svg = document.getElementById('diagram');
-    const state = { mode: 'whiteboard', selectedId: null, securityOnly: false, scale: 1, tx: 0, ty: 0 };
+    const state = { mode: 'light', selectedId: null, securityOnly: false, scale: 1, tx: 0, ty: 0 };
 
     const hasSecurityItems =
       ARCHITECTURE_IR.nodes.some(n => n.security) ||
@@ -546,13 +604,14 @@
       const total = widths.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
       let cursor = Math.max(40, (1680 - total) / 2);
       const parts = items.map((it, idx) => {
+        const tone = th.tones[it.tone] || th.tones.indigo;
         const x1 = cursor;
         const x2 = x1 + 44;
         const tx = x2 + 10;
         cursor += widths[idx] + gap;
         return `
-          <line x1="${x1.toFixed(1)}" y1="8" x2="${x2.toFixed(1)}" y2="8" stroke="${it.stroke || '#4338ca'}" stroke-width="${it.width || 2.2}" ${it.dashed ? 'stroke-dasharray="6 5"' : ''} stroke-linecap="round" />
-          <text x="${tx.toFixed(1)}" y="13" class="txt-sub" font-size="14" fill="${it.ink || th.subInk}">${it.label}</text>
+          <line x1="${x1.toFixed(1)}" y1="8" x2="${x2.toFixed(1)}" y2="8" stroke="${it.stroke || tone.stroke}" stroke-width="${it.width || 2.2}" ${it.dashed ? 'stroke-dasharray="6 5"' : ''} stroke-linecap="round" />
+          <text x="${tx.toFixed(1)}" y="13" class="txt-sub" font-size="14" fill="${it.emphasis ? tone.ink : th.subInk}">${it.label}</text>
         `;
       });
       return `<g transform="translate(0, 976)">${parts.join('')}</g>`;
@@ -560,24 +619,16 @@
 
     function compile() {
       const th = THEMES[state.mode];
-      const isWB = state.mode === 'whiteboard';
       const out = [];
 
-      out.push(`
-        <defs>
-          <filter id="wcSoft" x="-10%" y="-10%" width="120%" height="120%">
-            <feGaussianBlur stdDeviation="4" />
-          </filter>
-        </defs>
-      `);
-
+      out.push('<defs></defs>');
       out.push(`<rect x="-120" y="-120" width="1920" height="1260" fill="${th.bg}" />`);
 
       // Header
       const titleHalf = Math.min(340, Math.max(160, (ARCHITECTURE_IR.meta.title || '').length * 9.2));
       out.push(`
         <g>
-          <path d="M ${(840 - titleHalf).toFixed(1)} 28 Q 840 20 ${(840 + titleHalf).toFixed(1)} 30 L ${(840 + titleHalf - 6).toFixed(1)} 58 Q 840 52 ${(840 - titleHalf + 6).toFixed(1)} 60 Z" fill="${th.titleSwipe}" ${isWB ? '' : 'filter="url(#wcSoft)"'} />
+          <path d="M ${(840 - titleHalf).toFixed(1)} 28 Q 840 20 ${(840 + titleHalf).toFixed(1)} 30 L ${(840 + titleHalf - 6).toFixed(1)} 58 Q 840 52 ${(840 - titleHalf + 6).toFixed(1)} 60 Z" fill="${th.titleSwipe}" />
           <text x="840" y="48" text-anchor="middle" class="txt-title" font-size="40" fill="${th.titleInk}">${ARCHITECTURE_IR.meta.title}</text>
           <text x="840" y="74" text-anchor="middle" class="txt-mono" font-size="12" fill="${th.subInk}">${ARCHITECTURE_IR.meta.subtitle || ''}</text>
         </g>
@@ -591,8 +642,7 @@
         const p1 = roughRectPath(b.x, b.y, b.w, b.h, r, seed, 0);
         out.push(`
           <g>
-            ${!isWB ? `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${r}" fill="${t.zone}" />` : ''}
-            <path d="${p1}" fill="none" stroke="${t.stroke}" stroke-width="${b.outer ? 2.0 : 1.55}" stroke-dasharray="${b.outer ? '10 7' : '7 6'}" stroke-linecap="round" opacity="${b.outer ? 0.65 : 0.72}" />
+            <path d="${p1}" fill="none" stroke="${t.stroke}" stroke-width="${b.outer ? 2.0 : 1.55}" stroke-dasharray="${b.outer ? '10 7' : '7 6'}" stroke-linecap="round" opacity="${b.outer ? 0.68 : 0.76}" />
             <text x="${b.x + 18}" y="${b.y + 24}" class="txt-layer" font-size="${b.outer ? 13.5 : 12.5}" fill="${t.ink}">${b.title}</text>
           </g>
         `);
@@ -626,7 +676,7 @@
             ly = (pA[1] + pB[1]) / 2;
           }
           const pw = e.label.length * 7.2 + 20;
-          const pillBg = e.security ? '#fef2f2' : th.bg;
+          const pillBg = e.security ? th.secPillBg : th.bg;
           edgePills.push(`
             <g class="arch-edge${focused ? ' is-focused' : ''}">
               <rect x="${(lx - pw / 2).toFixed(1)}" y="${(ly - 10.5).toFixed(1)}" width="${pw.toFixed(1)}" height="21" rx="10.5" fill="${pillBg}" stroke="${t.stroke}" stroke-width="${e.security ? 1.5 : 1.05}" />
@@ -650,25 +700,25 @@
         let body = '';
         if (n.bus) {
           body = `
-            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${r}" fill="${isWB ? '#f5f6fb' : t.wash}" />
-            <rect class="node-ring" x="${n.x - 4}" y="${n.y - 4}" width="${n.w + 8}" height="${n.h + 8}" rx="${r + 4}" fill="none" stroke="${t.stroke}" stroke-width="2.4" opacity="0.35" />
+            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${r}" fill="${th.busFill}" />
+            <rect class="node-ring" x="${n.x - 4}" y="${n.y - 4}" width="${n.w + 8}" height="${n.h + 8}" rx="${r + 4}" fill="none" stroke="${t.stroke}" stroke-width="2.4" opacity="0.38" />
             <path d="${p1}" fill="none" stroke="${t.stroke}" stroke-width="2.0" stroke-linecap="round" />
             <path d="${p2}" fill="none" stroke="${t.stroke}" stroke-width="0.9" opacity="0.4" stroke-linecap="round" />
             <text x="${n.x + n.w / 2}" y="${n.y + 25}" text-anchor="middle" class="txt-node" font-size="17" fill="${t.ink}">${n.title}</text>
           `;
         } else {
-          const accentStrip = isWB
-            ? (n.security ? `<path d="${hachurePath(n.x + 6, n.y + 6, 42, n.h - 12, 8, seed + 7)}" stroke="${t.hatch}" stroke-width="1.6" stroke-linecap="round" />` : `<path d="${hachurePath(n.x + 8, n.y + 6, n.w - 16, 26, 9, seed + 7)}" stroke="${t.hatch}" stroke-width="1.4" stroke-linecap="round" />`)
-            : `<rect x="${n.x + 3}" y="${n.y + 3}" width="${n.w - 6}" height="32" rx="10" fill="${t.wash}" opacity="0.62" />`;
+          const accentStrip = n.security
+            ? `<path d="${hachurePath(n.x + 6, n.y + 6, 42, n.h - 12, 8, seed + 7)}" stroke="${t.hatch}" stroke-width="1.6" stroke-linecap="round" />`
+            : `<path d="${hachurePath(n.x + 8, n.y + 6, n.w - 16, 26, 9, seed + 7)}" stroke="${t.hatch}" stroke-width="1.4" stroke-linecap="round" />`;
 
           body = `
             <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${r}" fill="${t.fill}" />
             ${accentStrip}
-            <rect class="node-ring" x="${n.x - 4}" y="${n.y - 4}" width="${n.w + 8}" height="${n.h + 8}" rx="${r + 4}" fill="none" stroke="${t.stroke}" stroke-width="2.4" opacity="0.36" />
+            <rect class="node-ring" x="${n.x - 4}" y="${n.y - 4}" width="${n.w + 8}" height="${n.h + 8}" rx="${r + 4}" fill="none" stroke="${t.stroke}" stroke-width="2.4" opacity="0.42" />
             <path d="${p1}" fill="none" stroke="${t.stroke}" stroke-width="${n.security ? 2.3 : 1.85}" ${n.dashed ? 'stroke-dasharray="7 5"' : ''} stroke-linecap="round" />
             <path d="${p2}" fill="none" stroke="${t.stroke}" stroke-width="0.85" opacity="0.38" stroke-linecap="round" />
             ${iconSvg(n.icon, n.x + 11, n.y + 12, t.stroke)}
-            <text x="${n.x + 38}" y="${n.y + 28}" class="txt-node" font-size="15.5" fill="#0f172a">${n.title}</text>
+            <text x="${n.x + 38}" y="${n.y + 28}" class="txt-node" font-size="15.5" fill="${th.cardTitleInk}">${n.title}</text>
             <text x="${n.x + 14}" y="${n.y + 55}" class="txt-mono" font-size="10.8" fill="${t.ink}">${n.tech || ''}</text>
             <text x="${n.x + 14}" y="${n.y + 77}" class="txt-sub" font-size="12.6" fill="${th.subInk}">${n.sub || ''}</text>
           `;
@@ -693,8 +743,6 @@
 
     // =========================================================================
     // 5. FONT-EMBEDDED PORTABLE SVG & 2× PNG EXPORT ENGINE
-    //    Fetches & base64-inlines @font-face rules directly into <svg><defs><style>
-    //    so exported SVG and 2× PNG preserve 100% of hand-drawn typography.
     // =========================================================================
     const FONT_CSS_URL = 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=JetBrains+Mono:wght@400;600&family=Patrick+Hand&display=swap';
     let cachedEmbeddedFontCss = null;
@@ -881,8 +929,8 @@
       applyTransform();
     }, { passive: false });
 
-    const btnWB = document.getElementById('btnWB');
-    const btnWC = document.getElementById('btnWC');
+    const btnLight = document.getElementById('btnLight');
+    const btnDark = document.getElementById('btnDark');
     const btnSec = document.getElementById('btnSec');
 
     if (hasSecurityItems) {
@@ -892,19 +940,19 @@
       }
     }
 
-    btnWB.addEventListener('click', () => {
-      state.mode = 'whiteboard';
-      document.body.className = 'mode-whiteboard';
-      btnWB.classList.add('active');
-      btnWC.classList.remove('active');
+    btnLight.addEventListener('click', () => {
+      state.mode = 'light';
+      document.body.className = 'mode-light';
+      btnLight.classList.add('active');
+      btnDark.classList.remove('active');
       compile();
     });
 
-    btnWC.addEventListener('click', () => {
-      state.mode = 'watercolor';
-      document.body.className = 'mode-watercolor';
-      btnWC.classList.add('active');
-      btnWB.classList.remove('active');
+    btnDark.addEventListener('click', () => {
+      state.mode = 'dark';
+      document.body.className = 'mode-dark';
+      btnDark.classList.add('active');
+      btnLight.classList.remove('active');
       compile();
     });
 

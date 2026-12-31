@@ -1,80 +1,105 @@
-# Typed Architecture JSON IR (`archify.architecture.ir/v3`)
+# Architecture JSON IR Reference
 
-Any text LLM can generate a deterministic, verifiable architecture diagram by emitting this JSON schema and injecting it into `templates/ir-handdrawn-renderer.html`.
+The deterministic renderer (`templates/ir-handdrawn-renderer.html`) consumes a single JSON object (`ARCHITECTURE_IR`) and compiles it into a hand-inked `1680×1020` interactive SVG.
 
-## Schema Structure
+## Top-Level Structure
 
 ```json
 {
-  "schema": "archify.architecture.ir/v3",
   "meta": {
-    "title": "System Name Architecture",
-    "subtitle": "vX.Y.Z · Runtime Summary · Source Baseline: owner/repo @ sha",
-    "repoBase": "https://github.com/owner/repo/tree/<sha>/"
+    "title": "System Architecture",
+    "subtitle": "v1.0 · Runtime Stack · Source Baseline",
+    "repoBase": "https://github.com/org/repo/tree/main/",
+    "exportPrefix": "system-architecture",
+    "securityButtonLabel": "Security Invariant"
   },
-  "boundaries": [
-    {
-      "id": "local_host",
-      "title": "LOCAL DESKTOP HOST · ...",
-      "x": 28, "y": 88, "w": 1188, "h": 866,
-      "tone": "slate",
-      "outer": true,
-      "dashed": true
-    }
+  "legend": [
+    { "label": "Local IPC / Data Flow", "stroke": "#4338ca", "width": 2.2 },
+    { "label": "Optional Cloud (Off by Default)", "stroke": "#b91c1c", "width": 2.0, "dashed": true },
+    { "label": "Security Invariant", "stroke": "#b91c1c", "width": 2.6, "ink": "#991b1b" }
   ],
-  "nodes": [
-    {
-      "id": "rust_ai",
-      "layer": "Rust Core · Control Plane",
-      "title": "AI Orchestrator & Policy",
-      "tech": "3-Mode Approvals · Space Policy",
-      "sub": "Local-first router · Signed registry",
-      "x": 350, "y": 398, "w": 264, "h": 106,
-      "tone": "ochre",
-      "icon": "shield",
-      "security": true,
-      "dashed": false,
-      "bus": false,
-      "path": "src-tauri/src/ai",
-      "desc": "Detailed architectural responsibility shown in the side inspector."
-    }
-  ],
-  "edges": [
-    {
-      "id": "e_0600",
-      "from": "store_vault",
-      "to": "rust_ai",
-      "label": "0600 Policy Read (Rust Core Only)",
-      "security": true,
-      "bidir": false,
-      "dashed": false,
-      "tone": "crimson",
-      "pillAt": [818, 764],
-      "pts": [[1004, 822], [1004, 764], [647, 764], [647, 546], [482, 546], [482, 504]]
-    }
-  ]
+  "boundaries": [],
+  "nodes": [],
+  "edges": []
 }
 ```
 
-## Supported Semantic Tones
+### `meta` Fields
+- `title` (string, required): Display title rendered in `Caveat` (40px) centered at `(840, 48)`.
+- `subtitle` (string, required): Single-line metadata subtitle in `JetBrains Mono` (12px) centered at `(840, 74)`.
+- `repoBase` (string, optional): Base URL prepended to each node's `path` in the click-to-inspect drawer. Omit for non-repo architectures.
+- `exportPrefix` (string, optional): Filename prefix for downloaded `.svg` and `-2x.png` files (defaults to slugified `title`).
+- `securityButtonLabel` (string, optional): Label for the security-invariant focus button in the bottom dock. The button is shown automatically only when at least one node or edge sets `security: true`.
 
-- `slate` — Outer host & external boundary frames
-- `cobalt` — Presentation / client / WebView layer
-- `indigo` — Core runtime & IPC bus
-- `teal` — On-device workers / compute subprocesses
-- `ochre` — Control planes & primary persistence
-- `sky` — Browser extensions & direct local publishing
-- `plum` — External agent protocols (MCP, ACP, RPC)
-- `crimson` — Security invariants (e.g. `0600` vault) & opt-in cloud egress (`dashed: true`)
+### `boundaries` Items
+Dashed outer frames and inner architectural layer zones.
 
-## Supported Hand-Drawn Icons
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Unique deterministic seed ID (e.g., `local_host`, `layer_webview`). |
+| `title` | string | Uppercase layer/zone heading rendered at `(x + 18, y + 24)`. |
+| `x`, `y`, `w`, `h` | number | Bounding box in `1680×1020` canvas coordinates. |
+| `tone` | string | Palette token (see Tone Tokens below). |
+| `outer` | boolean | Optional. `true` for outer trust frames (thicker dashed border, `rx=18`). |
+| `dashed` | boolean | Optional. Recommended `true` for all architectural zones. |
+
+### `nodes` Items
+Component cards and horizontal process buses.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Unique deterministic seed ID. |
+| `layer` | string | Category tag shown in the inspector drawer. |
+| `title` | string | Primary card title (`<= 32` chars; wider cards can hold up to `40`). |
+| `tech` | string | Monospace stack/protocol line (`<= 46` chars; empty for `bus: true`). |
+| `sub` | string | Secondary summary line (`<= 54` chars; empty for `bus: true`). |
+| `x`, `y`, `w`, `h` | number | Card coordinates and dimensions. Standard 4-column card: `w: 264, h: 96..106`. |
+| `tone` | string | Palette token. |
+| `icon` | string | Built-in icon name (omit when `bus: true`). |
+| `bus` | boolean | Optional. Renders a full-width horizontal pill bar (e.g., IPC / Event Bus). |
+| `dashed` | boolean | Optional. Dashed card border for opt-in / off-by-default external services. |
+| `security` | boolean | Optional. Marks a security-critical node with thicker stroke, side hachure accent, and inclusion in the security focus filter. |
+| `path` | string | Optional source directory/file path shown in the inspector drawer. |
+| `desc` | string | Detailed architectural description shown when the user clicks the card. |
+
+### `edges` Items
+Orthogonal or direct hand-drawn connectors with open arrowheads and floating pills.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `id` | string | Unique deterministic seed ID. |
+| `from`, `to` | string | Source and target node IDs. |
+| `pts` | `[number, number][]` | Explicit polyline waypoints from border to border (`>= 2` points). Bends are auto-rounded (`r=14`). |
+| `tone` | string | Palette token matching the flow's semantic role. |
+| `label` | string | Optional concise protocol/flow label (`""` for unlabeled bus spokes). |
+| `pillAt` | `[number, number]` | Explicit center `[x, y]` for the floating label pill in open corridor whitespace. |
+| `bidir` | boolean | Optional. Draws open arrowheads at both ends. |
+| `dashed` | boolean | Optional. Dashed connector for optional / policy-gated egress. |
+| `security` | boolean | Optional. Thicker stroke (`2.5px`), tinted pill, and security focus filter membership. |
+
+## Tone Tokens
+
+| Token | Semantic Role | Whiteboard Ink | Watercolor Wash |
+| --- | --- | --- | --- |
+| `slate` | Outer trust frames & neutral containers | `#334155` | Warm stone |
+| `cobalt` | Presentation / UI / WebView layer | `#1d4ed8` | Soft sky blue |
+| `indigo` | Core runtime / IPC / backend services | `#4338ca` | Muted periwinkle |
+| `teal` | Local compute / workers / sidecars | `#047857` | Sage mint |
+| `ochre` | Persistence / databases / policy control | `#b45309` | Warm ochre |
+| `sky` | Browser extensions / channels / clients | `#0369a1` | Cerulean |
+| `plum` | External agent protocols (MCP / ACP) | `#7e22ce` | Muted plum |
+| `crimson` | Security invariants & opt-in cloud egress | `#b91c1c` | Soft rose |
+
+## Built-In Icon Catalog
 
 `canvas`, `book`, `mic`, `layers`, `graph`, `shield`, `film`, `plug`, `chip`, `bot`, `db`, `vector`, `lock`, `puzzle`, `mega`, `mcp`, `agent`, `cloud`
 
-## Pre-Delivery QA Checklist
+## Layout & Routing Checklist
 
-1. **Zero text clipping**: Every `title` (`<= 28 chars`), `tech`, and `sub` fits comfortably inside its card width.
-2. **Zero wire-over-card crossings**: All long routes travel through dedicated left, center, or right corridors.
-3. **Zero wire-over-label collisions**: Every labeled edge provides an explicit `pillAt: [x, y]` in open whitespace.
-4. **Security invariants verified**: Sensitive vaults/credentials connect ONLY to their authorized reader(s) and are tagged `security: true`.
-5. **Single-row dock & visible footer**: Legend footer sits cleanly above the floating dock with generous outer margins.
+- **Canvas**: `1680×1020`, header `y: 0..88`, main zones `y: 88..954`, centered legend footer `y: 976`.
+- **Standard 4-Column Inner Grid**: `x = 68, 350, 632, 914` (`w = 264`, `gap = 18`).
+- **Right External Column**: Outer `x = 1258, w = 394`; cards `x = 1296, w = 318`.
+- **Zero Collisions**:
+  - Every `pts` endpoint must land cleanly on the exact outer edge of its `from` and `to` card.
+  - Route long vertical jumps through dedicated corridors (left `x ≈ 80`, center gap `x ≈ 647`, right gutter `x ≈ 1226..1236`)—never across card faces.
+  - Stagger parallel horizontal lines by `12–18px` in `y` and place `pillAt` where no other edge crosses.

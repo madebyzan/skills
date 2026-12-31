@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>System Architecture · Typed JSON IR Hand-Drawn Renderer</title>
+  <title>System Architecture</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Patrick+Hand&display=swap" rel="stylesheet" />
@@ -54,7 +54,7 @@
       overflow: visible;
     }
 
-    /* Smooth, ZERO-FLICKER hover states (never dims the rest of the diagram on hover) */
+    /* Smooth, zero-flicker hover states (never dims siblings on hover) */
     .arch-node {
       cursor: pointer;
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
@@ -104,7 +104,7 @@
       gap: 3px;
       padding: 4px 8px;
       border-radius: 999px;
-      background: rgba(255, 254, 250, 0.94);
+      background: rgba(255, 255, 255, 0.94);
       border: 1.5px solid rgba(28, 36, 51, 0.18);
       box-shadow: 0 8px 26px rgba(15, 23, 42, 0.10);
       backdrop-filter: blur(12px);
@@ -127,7 +127,7 @@
       white-space: nowrap;
     }
     .dock-btn:hover { background: rgba(28, 36, 51, 0.07); }
-    .dock-btn.active { background: #1e293b; color: #fffdf8; }
+    .dock-btn.active { background: #1e293b; color: #ffffff; }
     .dock-btn.sec-on { background: #b91c1c; color: #ffffff; }
     .dock-sep {
       width: 1px;
@@ -135,8 +135,9 @@
       background: rgba(28, 36, 51, 0.16);
       margin: 0 2px;
     }
+    .hidden { display: none !important; }
 
-    /* Slide-over Inspector / JSON IR Drawer */
+    /* Slide-over Inspector / JSON Drawer */
     .drawer {
       position: fixed;
       top: 16px;
@@ -144,7 +145,7 @@
       width: min(390px, calc(100vw - 32px));
       max-height: calc(100vh - 92px);
       overflow-y: auto;
-      background: rgba(255, 253, 248, 0.97);
+      background: rgba(255, 255, 255, 0.98);
       border: 1.8px solid #263142;
       border-radius: 14px;
       box-shadow: 4px 6px 0 rgba(28, 36, 51, 0.10), 0 14px 32px rgba(15, 23, 42, 0.12);
@@ -265,7 +266,7 @@
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
       background: #1e293b;
-      color: #fffdf8;
+      color: #ffffff;
       font-size: 14px;
       padding: 6px 16px;
       border-radius: 999px;
@@ -299,7 +300,7 @@
     <button class="dock-btn active" id="btnWB" type="button">Whiteboard</button>
     <button class="dock-btn" id="btnWC" type="button">Watercolor</button>
     <span class="dock-sep"></span>
-    <button class="dock-btn" id="btnSec" type="button">Security Invariant</button>
+    <button class="dock-btn hidden" id="btnSec" type="button">Security Invariant</button>
     <button class="dock-btn" id="btnIR" type="button">JSON IR</button>
     <button class="dock-btn" id="btnReset" type="button">Reset</button>
     <button class="dock-btn" id="btnSvg" type="button">Export SVG</button>
@@ -310,74 +311,45 @@
 
   <script>
     // =========================================================================
-    // 1. TYPED ARCHITECTURE JSON IR (Replace with your archify.architecture.ir/v3)
+    // 1. ARCHITECTURE JSON IR (Replace with your project's JSON IR)
     // =========================================================================
     const ARCHITECTURE_IR = {
-      schema: 'archify.architecture.ir/v3',
       meta: {
-        title: 'Knovum System Architecture',
-        subtitle: 'v0.6.2 · Local-First Tauri 2 Desktop App · Source Baseline: madebyzan/knovum @ d117547 (MIT)',
-        repoBase: 'https://github.com/madebyzan/knovum/tree/d117547/'
+        title: 'System Architecture',
+        subtitle: 'v1.0 · Layered Reference Template',
+        repoBase: '',
+        exportPrefix: 'system-architecture',
+        securityButtonLabel: 'Security Invariant'
       },
+      legend: [
+        { label: 'Internal Data / Control Flow', stroke: '#4338ca', width: 2.2 },
+        { label: 'Optional / Policy-Gated Egress', stroke: '#b91c1c', width: 2.0, dashed: true },
+        { label: 'Security Invariant', stroke: '#b91c1c', width: 2.6, ink: '#991b1b' }
+      ],
       boundaries: [
-        { id: 'local_host', title: 'LOCAL DESKTOP HOST · TAURI 2 (macOS 14+ / Windows 10/11 · 100% Local-First)', x: 28, y: 88, w: 1188, h: 866, tone: 'slate', outer: true, dashed: true },
-        { id: 'layer_webview', title: '1. PRESENTATION LAYER · WEBVIEW PROCESS (Vue 3.5 · Pinia 4 · Konva 10 · TipTap 3.35)', x: 50, y: 128, w: 1144, h: 146, tone: 'cobalt', dashed: true },
-        { id: 'layer_rust', title: '2. CORE RUNTIME · RUST PROCESS (src-tauri · 17 Workspace Crates)', x: 50, y: 364, w: 1144, h: 158, tone: 'indigo', dashed: true },
-        { id: 'layer_workers', title: '3. ON-DEVICE COMPUTE SUBPROCESSES (100% Local Execution · Zero Secret Access)', x: 112, y: 582, w: 1082, h: 142, tone: 'teal', dashed: true },
-        { id: 'layer_storage', title: '4. LOCAL PERSISTENCE LAYER (Host Disk · Zero Cloud Dependency)', x: 50, y: 786, w: 1144, h: 148, tone: 'ochre', dashed: true },
-        { id: 'external_zone', title: 'EXTERNAL TRUST BOUNDARIES', x: 1258, y: 88, w: 394, h: 866, tone: 'slate', outer: true, dashed: true },
-        { id: 'ext_browser', title: 'BROWSER & SOCIAL PUBLISHING', x: 1278, y: 128, w: 354, h: 256, tone: 'sky', dashed: true },
-        { id: 'ext_protocols', title: 'EXTERNAL AGENT PROTOCOLS', x: 1278, y: 404, w: 354, h: 254, tone: 'plum', dashed: true },
-        { id: 'ext_cloud', title: 'OPTIONAL CLOUD / BYOK (OFF BY DEFAULT)', x: 1278, y: 678, w: 354, h: 256, tone: 'crimson', dashed: true }
+        { id: 'main_host', title: 'PRIMARY RUNTIME BOUNDARY', x: 28, y: 88, w: 1188, h: 866, tone: 'slate', outer: true, dashed: true },
+        { id: 'layer_ui', title: '1. PRESENTATION LAYER', x: 50, y: 128, w: 1144, h: 146, tone: 'cobalt', dashed: true },
+        { id: 'layer_core', title: '2. CORE RUNTIME LAYER', x: 50, y: 364, w: 1144, h: 158, tone: 'indigo', dashed: true },
+        { id: 'layer_storage', title: '3. PERSISTENCE LAYER', x: 50, y: 786, w: 1144, h: 148, tone: 'ochre', dashed: true },
+        { id: 'external_zone', title: 'EXTERNAL TRUST BOUNDARIES', x: 1258, y: 88, w: 394, h: 866, tone: 'slate', outer: true, dashed: true }
       ],
       nodes: [
-        { id: 'ui_canvas', layer: 'WebView Process', title: 'Spatial Canvas & Mindmap', tech: 'Konva 10 · JSON Canvas · Markmap', sub: '60fps infinite board & Stacked Folio', x: 68, y: 162, w: 264, h: 96, tone: 'cobalt', icon: 'canvas', path: 'src/features/spaces/canvas', desc: '60fps Konva 10 infinite spatial canvas with native .canvas (JSON Canvas), Stacked Folio decks, and Markmap mindmaps.' },
-        { id: 'ui_reader', layer: 'WebView Process', title: 'Multi-Source Reader', tech: 'PDF · DOCX · Sheets · Code', sub: 'Inline Ask Knovum diffs & translation', x: 350, y: 162, w: 264, h: 96, tone: 'cobalt', icon: 'book', path: 'src/features/spaces/reading', desc: 'Unified reader/editor for PDF (pdfjs-dist), DOCX, spreadsheets, code, and sandboxed web with inline Ask Knovum diffs.' },
-        { id: 'ui_capture', layer: 'WebView Process', title: 'Quick Capture & Voice', tech: 'Global Bar · Push-to-Talk', sub: 'Silent Voice to Inbox + local triage', x: 632, y: 162, w: 264, h: 96, tone: 'cobalt', icon: 'mic', path: 'src/features/quick-capture', desc: 'Global quick-capture bar and silent push-to-talk Voice to Inbox with local assisted triage.' },
-        { id: 'ui_publish', layer: 'WebView Process', title: 'Media & Publishing', tech: 'Image Layer · 5× Speech Studio', sub: 'Social Publishing Center', x: 914, y: 162, w: 262, h: 96, tone: 'cobalt', icon: 'layers', path: 'src/features/spaces/publishing', desc: 'Image Layer Studio, 5-engine local Speech Studio, and multi-platform Social Publishing Center.' },
-        { id: 'ipc_bus', layer: 'Process Boundary', title: 'Tauri IPC Bus   ·   Typed Commands · Async Events · Rust FFI', tech: '', sub: '', x: 196, y: 298, w: 852, h: 40, tone: 'indigo', bus: true, path: 'src-tauri/src', desc: 'Strictly typed Tauri 2 IPC bridge mediating all WebView commands, streaming events, and Rust FFI calls.' },
-        { id: 'rust_graph', layer: 'Rust Core Process', title: 'Knowledge Graph Engine', tech: 'spaces-db · [[WikiLink]]', sub: 'knovum-node:// · Derivation Receipts', x: 68, y: 398, w: 264, h: 106, tone: 'indigo', icon: 'graph', path: 'crates/spaces-knowledge', desc: 'Manages typed graph relations, native [[WikiLink]], knovum-node:// URIs, and revision-locked Derivation Receipts.' },
-        { id: 'rust_ai', layer: 'Rust Core · Control Plane', title: 'AI Orchestrator & Policy', tech: '3-Mode Approvals · Space Policy', sub: 'Local-first router · Signed registry', x: 350, y: 398, w: 264, h: 106, tone: 'ochre', icon: 'shield', security: true, path: 'src-tauri/src/ai', desc: 'Central policy & security control plane: 3-mode agent approvals, per-Space AI policies, and sole authorized reader of Unix 0600 secrets.' },
-        { id: 'rust_media', layer: 'Rust Core Process', title: 'Doc & Media Runtime', tech: 'Typst PDF · docx-rs · FFmpeg', sub: 'Video Frame Capture to canvas', x: 632, y: 398, w: 264, h: 106, tone: 'indigo', icon: 'film', path: 'crates/media-runtime', desc: 'Native Typst PDF typesetting (typst-as-lib), docx-rs parsing, and FFmpeg video frame capture to canvas.' },
-        { id: 'rust_gateway', layer: 'Rust Core Process', title: 'Loopback Gateway', tech: '127.0.0.1:47821 · rmcp + axum', sub: 'MCP OAuth 2.1 PKCE · HTTP Bridge', x: 914, y: 398, w: 262, h: 106, tone: 'indigo', icon: 'plug', path: 'src-tauri/src/local_gateway', desc: 'Loopback-only local server (127.0.0.1:47821) exposing OAuth 2.1 PKCE MCP Server and streaming Local HTTP Bridge.' },
-        { id: 'worker_infer', layer: 'On-Device Subprocess', title: 'Inference Worker (inference-worker)', tech: 'Candle + ONNX · Whisper / Qwen3-ASR / Pyannote / HTDemucs', sub: '5× TTS (MOSS / VoxCPM2 / IndexTTS2 / Qwen3 / CosyVoice3) · BiRefNet · OCR', x: 130, y: 616, w: 492, h: 92, tone: 'teal', icon: 'chip', path: 'crates/inference-worker', desc: 'Dedicated local ML runtime (Candle + ONNX Runtime) running ASR, diarization, stem separation, 5 TTS engines, image segmentation, and PP-OCRv6.' },
-        { id: 'worker_python', layer: 'On-Device Subprocess', title: 'Agent Sidecar (knovum-agent)', tech: 'Python · LangGraph · DeepAgents · SQLite Checkpointer', sub: 'Multi-step agent workflows · Strictly isolated from 0600 secrets', x: 672, y: 616, w: 504, h: 92, tone: 'teal', icon: 'bot', path: 'python/pyproject.toml', desc: 'Python LangGraph + DeepAgents orchestration sidecar with SQLite Checkpointer. Zero access to the Unix 0600 Secrets Vault.' },
-        { id: 'store_sqlite', layer: 'Local Persistence', title: 'SQLite + FTS5', tech: 'Single Source of Truth', sub: 'Spaces · Graph relations · Schedules · Full-text', x: 68, y: 822, w: 350, h: 94, tone: 'ochre', icon: 'db', path: 'crates/knovum-sqlite', desc: 'Authoritative local SQLite database storing spaces, knowledge graph edges, publishing schedules, and FTS5 full-text index.' },
-        { id: 'store_lance', layer: 'Local Persistence', title: 'LanceDB Vector Index', tech: 'Local-Only Qwen3-Embedding-0.6B', sub: 'Hybrid RRF fusion with FTS5 · Never cloud', x: 446, y: 822, w: 358, h: 94, tone: 'ochre', icon: 'vector', path: 'crates/knovum-vector-index', desc: 'Permanently local-only Qwen3-Embedding-0.6B vector store fused with FTS5 via Reciprocal Rank Fusion (RRF).' },
-        { id: 'store_vault', layer: 'Security Boundary', title: 'Secrets Vault (Unix 0600)', tech: 'OS File-Mode 0600 Isolation', sub: 'Rust AI Core ONLY · Never Sidecar or MCP', x: 832, y: 822, w: 344, h: 94, tone: 'crimson', icon: 'lock', security: true, path: 'src-tauri/src/secrets', desc: 'Unix 0600 credential vault. Readable ONLY by Rust AI Orchestrator, never via Python Sidecar, never exposed to MCP.' },
-        { id: 'ext_chrome', layer: 'Browser Integration', title: 'Chrome Companion (MV3)', tech: 'Web clipping · Session reuse', sub: 'Talks to Local HTTP Bridge', x: 1296, y: 162, w: 318, h: 92, tone: 'sky', icon: 'puzzle', path: 'browser-extension', desc: 'Manifest V3 Chrome companion extension for web capture and local session reuse over the Loopback HTTP Bridge.' },
-        { id: 'ext_social', layer: 'Social Publishing', title: 'Social Channels', tech: 'WeChat · Xiaohongshu · X', sub: 'Direct local CDP publish', x: 1296, y: 278, w: 318, h: 88, tone: 'sky', icon: 'mega', path: 'src/features/spaces/publishing', desc: 'Direct local Chrome DevTools Protocol (CDP) publishing to WeChat, Xiaohongshu, and X.' },
-        { id: 'ext_mcp', layer: 'External Protocol', title: 'External MCP Clients', tech: 'Claude · Cursor · IDEs', sub: 'OAuth 2.1 PKCE · Per-Space scopes', x: 1296, y: 438, w: 318, h: 92, tone: 'plum', icon: 'mcp', path: 'src-tauri/src/local_gateway', desc: 'External MCP clients authenticated via OAuth 2.1 PKCE with per-Space capability scopes.' },
-        { id: 'ext_acp', layer: 'External Protocol', title: 'Desktop ACP Agents', tech: 'crates/external-agents', sub: 'Local ACP coordination', x: 1296, y: 550, w: 318, h: 90, tone: 'plum', icon: 'agent', path: 'crates/external-agents', desc: 'External desktop agents coordinated locally via the Agent Client Protocol (ACP).' },
-        { id: 'ext_llm', layer: 'Optional Cloud · Off by Default', title: 'BYOK LLMs / Ollama', tech: 'OpenAI · Anthropic · Gemini', sub: 'HTTPS · Only when policy allows', x: 1296, y: 714, w: 318, h: 92, tone: 'crimson', icon: 'cloud', dashed: true, path: 'src-tauri/src/cloud_account', desc: 'Disabled by default. Invoked over HTTPS only when BYOK keys and Space policy permit egress.' },
-        { id: 'ext_r2', layer: 'Optional Cloud · Off by Default', title: 'Optional Cloud / R2', tech: 'api.knovum.app · assets.knovum.app', sub: 'Opt-in sync & asset CDN', x: 1296, y: 824, w: 318, h: 90, tone: 'crimson', icon: 'cloud', dashed: true, path: 'src-tauri/src/cloud_account', desc: 'Optional cloud account & Cloudflare R2 asset sync, disabled by default.' }
+        { id: 'ui_app', layer: 'Presentation', title: 'Web Client', tech: 'SPA · TypeScript', sub: 'Interactive workspace & views', x: 68, y: 162, w: 264, h: 96, tone: 'cobalt', icon: 'canvas', path: 'src/app', desc: 'Primary user interface layer.' },
+        { id: 'bus_api', layer: 'Boundary', title: 'Typed RPC / Event Bus', tech: '', sub: '', x: 196, y: 298, w: 852, h: 40, tone: 'indigo', bus: true, path: 'src/ipc', desc: 'Typed cross-boundary transport.' },
+        { id: 'core_svc', layer: 'Core Runtime', title: 'Core Orchestrator', tech: 'Policy · Routing · State', sub: 'Coordinates workflows & invariants', x: 68, y: 398, w: 264, h: 106, tone: 'ochre', icon: 'shield', security: true, path: 'src/core', desc: 'Central control plane and policy enforcer.' },
+        { id: 'store_db', layer: 'Persistence', title: 'Primary Store', tech: 'SQLite / Postgres', sub: 'Authoritative domain state', x: 68, y: 822, w: 350, h: 94, tone: 'ochre', icon: 'db', path: 'src/db', desc: 'Durable relational persistence.' },
+        { id: 'ext_api', layer: 'External', title: 'Optional External API', tech: 'HTTPS · Policy-Gated', sub: 'Disabled by default', x: 1296, y: 438, w: 318, h: 92, tone: 'crimson', icon: 'cloud', dashed: true, path: '', desc: 'External integration behind explicit egress policy.' }
       ],
       edges: [
-        { id: 'e_w1', from: 'ui_canvas', to: 'ipc_bus', label: '', bidir: true, tone: 'indigo', pts: [[200, 258], [200, 298]] },
-        { id: 'e_w2', from: 'ui_reader', to: 'ipc_bus', label: '', bidir: true, tone: 'indigo', pts: [[482, 258], [482, 298]] },
-        { id: 'e_w3', from: 'ui_capture', to: 'ipc_bus', label: '', bidir: true, tone: 'indigo', pts: [[764, 258], [764, 298]] },
-        { id: 'e_w4', from: 'ui_publish', to: 'ipc_bus', label: '', bidir: true, tone: 'indigo', pts: [[1045, 258], [1045, 298]] },
-        { id: 'e_r1', from: 'ipc_bus', to: 'rust_graph', label: '', bidir: true, tone: 'indigo', pts: [[200, 338], [200, 398]] },
-        { id: 'e_r2', from: 'ipc_bus', to: 'rust_ai', label: '', bidir: true, tone: 'indigo', pts: [[482, 338], [482, 398]] },
-        { id: 'e_r3', from: 'ipc_bus', to: 'rust_media', label: '', bidir: true, tone: 'indigo', pts: [[764, 338], [764, 398]] },
-        { id: 'e_r4', from: 'ipc_bus', to: 'rust_gateway', label: '', bidir: true, tone: 'indigo', pts: [[1045, 338], [1045, 398]] },
-        { id: 'e_inf1', from: 'rust_ai', to: 'worker_infer', label: 'Local Inference', bidir: true, tone: 'teal', pillAt: [338, 562], pts: [[438, 504], [380, 616]] },
-        { id: 'e_inf2', from: 'rust_media', to: 'worker_infer', label: '', bidir: true, tone: 'teal', pts: [[732, 504], [520, 616]] },
-        { id: 'e_side', from: 'rust_ai', to: 'worker_python', label: 'Agent Runs', bidir: true, tone: 'teal', pillAt: [744, 576], pts: [[534, 504], [790, 616]] },
-        { id: 'e_sql', from: 'rust_graph', to: 'store_sqlite', label: 'SQLite / FTS5', bidir: true, tone: 'ochre', pillAt: [164, 754], pts: [[116, 504], [116, 544], [80, 544], [80, 754], [240, 754], [240, 822]] },
-        { id: 'e_vec', from: 'rust_graph', to: 'store_lance', label: 'RRF Hybrid', bidir: false, tone: 'ochre', pillAt: [468, 762], pts: [[80, 754], [560, 754], [560, 822]] },
-        { id: 'e_chk', from: 'worker_python', to: 'store_sqlite', label: 'Checkpointer', bidir: true, tone: 'ochre', pillAt: [560, 738], pts: [[790, 708], [790, 742], [358, 742], [358, 822]] },
-        { id: 'e_0600', from: 'store_vault', to: 'rust_ai', label: '0600 Policy Read (Rust Core Only)', security: true, tone: 'crimson', pillAt: [818, 764], pts: [[1004, 822], [1004, 764], [647, 764], [647, 546], [482, 546], [482, 504]] },
-        { id: 'e_ext_chrome', from: 'rust_gateway', to: 'ext_chrome', label: 'HTTP Bridge', bidir: true, tone: 'sky', pillAt: [1236, 314], pts: [[1176, 434], [1236, 434], [1236, 208], [1296, 208]] },
-        { id: 'e_ext_cdp', from: 'ext_chrome', to: 'ext_social', label: 'Local CDP', bidir: false, tone: 'sky', pillAt: [1498, 266], pts: [[1455, 254], [1455, 278]] },
-        { id: 'e_ext_mcp', from: 'rust_gateway', to: 'ext_mcp', label: 'OAuth 2.1', bidir: true, tone: 'plum', pillAt: [1236, 482], pts: [[1176, 482], [1296, 482]] },
-        { id: 'e_ext_acp', from: 'rust_ai', to: 'ext_acp', label: 'ACP', bidir: true, tone: 'plum', pillAt: [1236, 595], pts: [[568, 504], [568, 538], [1236, 538], [1236, 595], [1296, 595]] },
-        { id: 'e_ext_cloud', from: 'rust_ai', to: 'ext_llm', label: 'HTTPS · Policy-Gated', bidir: true, dashed: true, tone: 'crimson', pillAt: [1082, 558], pts: [[550, 504], [550, 558], [1226, 558], [1226, 758], [1296, 758]] }
+        { id: 'e_ui_bus', from: 'ui_app', to: 'bus_api', label: '', bidir: true, tone: 'indigo', pts: [[200, 258], [200, 298]] },
+        { id: 'e_bus_core', from: 'bus_api', to: 'core_svc', label: '', bidir: true, tone: 'indigo', pts: [[200, 338], [200, 398]] },
+        { id: 'e_core_db', from: 'core_svc', to: 'store_db', label: 'SQL Read/Write', bidir: true, tone: 'ochre', pillAt: [200, 660], pts: [[200, 504], [200, 822]] },
+        { id: 'e_core_ext', from: 'core_svc', to: 'ext_api', label: 'HTTPS · Policy-Gated', bidir: true, dashed: true, security: true, tone: 'crimson', pillAt: [1100, 484], pts: [[332, 484], [1296, 484]] }
       ]
     };
 
     // =========================================================================
-    // 2. DETERMINISTIC EXCALIDRAW-GRADE HAND-DRAWN SVG ENGINE
+    // 2. DETERMINISTIC HAND-DRAWN SVG ENGINE
     // =========================================================================
     function mulberry32(seed) {
       let a = seed >>> 0;
@@ -497,6 +469,9 @@
       return `<g transform="translate(${x}, ${y})" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${p}</g>`;
     }
 
+    // =========================================================================
+    // 3. DUAL MATERIAL THEMES: PURE-WHITE WHITEBOARD vs. EDITORIAL WATERCOLOR
+    // =========================================================================
     const THEMES = {
       whiteboard: {
         bg: '#ffffff',
@@ -532,8 +507,23 @@
       }
     };
 
+    // =========================================================================
+    // 4. SVG COMPILER
+    // =========================================================================
     const svg = document.getElementById('diagram');
     const state = { mode: 'whiteboard', selectedId: null, securityOnly: false, scale: 1, tx: 0, ty: 0 };
+
+    const hasSecurityItems =
+      ARCHITECTURE_IR.nodes.some(n => n.security) ||
+      ARCHITECTURE_IR.edges.some(e => e.security);
+
+    function exportSlug() {
+      if (ARCHITECTURE_IR.meta.exportPrefix) return ARCHITECTURE_IR.meta.exportPrefix;
+      return (ARCHITECTURE_IR.meta.title || 'architecture')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    }
 
     function isNodeFocused(n) {
       if (state.securityOnly) return !!n.security;
@@ -546,6 +536,26 @@
       if (state.securityOnly) return !!e.security;
       if (!state.selectedId) return true;
       return e.from === state.selectedId || e.to === state.selectedId;
+    }
+
+    function renderLegend(th) {
+      const items = ARCHITECTURE_IR.legend || [];
+      if (!items.length) return '';
+      const widths = items.map(it => 54 + it.label.length * 7.4);
+      const gap = 42;
+      const total = widths.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+      let cursor = Math.max(40, (1680 - total) / 2);
+      const parts = items.map((it, idx) => {
+        const x1 = cursor;
+        const x2 = x1 + 44;
+        const tx = x2 + 10;
+        cursor += widths[idx] + gap;
+        return `
+          <line x1="${x1.toFixed(1)}" y1="8" x2="${x2.toFixed(1)}" y2="8" stroke="${it.stroke || '#4338ca'}" stroke-width="${it.width || 2.2}" ${it.dashed ? 'stroke-dasharray="6 5"' : ''} stroke-linecap="round" />
+          <text x="${tx.toFixed(1)}" y="13" class="txt-sub" font-size="14" fill="${it.ink || th.subInk}">${it.label}</text>
+        `;
+      });
+      return `<g transform="translate(0, 976)">${parts.join('')}</g>`;
     }
 
     function compile() {
@@ -563,16 +573,19 @@
 
       out.push(`<rect x="-120" y="-120" width="1920" height="1260" fill="${th.bg}" />`);
 
+      // Header
+      const titleHalf = Math.min(340, Math.max(160, (ARCHITECTURE_IR.meta.title || '').length * 9.2));
       out.push(`
         <g>
-          <path d="M 624 28 Q 840 20 1056 30 L 1050 58 Q 840 52 630 60 Z" fill="${th.titleSwipe}" ${isWB ? '' : 'filter="url(#wcSoft)"'} />
+          <path d="M ${(840 - titleHalf).toFixed(1)} 28 Q 840 20 ${(840 + titleHalf).toFixed(1)} 30 L ${(840 + titleHalf - 6).toFixed(1)} 58 Q 840 52 ${(840 - titleHalf + 6).toFixed(1)} 60 Z" fill="${th.titleSwipe}" ${isWB ? '' : 'filter="url(#wcSoft)"'} />
           <text x="840" y="48" text-anchor="middle" class="txt-title" font-size="40" fill="${th.titleInk}">${ARCHITECTURE_IR.meta.title}</text>
-          <text x="840" y="74" text-anchor="middle" class="txt-mono" font-size="12" fill="${th.subInk}">${ARCHITECTURE_IR.meta.subtitle}</text>
+          <text x="840" y="74" text-anchor="middle" class="txt-mono" font-size="12" fill="${th.subInk}">${ARCHITECTURE_IR.meta.subtitle || ''}</text>
         </g>
       `);
 
+      // Boundaries / Layers
       for (const b of ARCHITECTURE_IR.boundaries) {
-        const t = th.tones[b.tone];
+        const t = th.tones[b.tone] || th.tones.slate;
         const seed = hash(b.id);
         const r = b.outer ? 18 : 13;
         const p1 = roughRectPath(b.x, b.y, b.w, b.h, r, seed, 0);
@@ -585,6 +598,7 @@
         `);
       }
 
+      // Edges (lines first, then pills on top)
       const edgePills = [];
       for (const e of ARCHITECTURE_IR.edges) {
         const t = th.tones[e.tone] || th.tones.slate;
@@ -623,8 +637,9 @@
       }
       out.push(edgePills.join(''));
 
+      // Nodes
       for (const n of ARCHITECTURE_IR.nodes) {
-        const t = th.tones[n.tone];
+        const t = th.tones[n.tone] || th.tones.slate;
         const seed = hash(n.id);
         const isSel = state.selectedId === n.id;
         const focused = isNodeFocused(n);
@@ -654,25 +669,15 @@
             <path d="${p2}" fill="none" stroke="${t.stroke}" stroke-width="0.85" opacity="0.38" stroke-linecap="round" />
             ${iconSvg(n.icon, n.x + 11, n.y + 12, t.stroke)}
             <text x="${n.x + 38}" y="${n.y + 28}" class="txt-node" font-size="15.5" fill="#0f172a">${n.title}</text>
-            <text x="${n.x + 14}" y="${n.y + 55}" class="txt-mono" font-size="10.8" fill="${t.ink}">${n.tech}</text>
-            <text x="${n.x + 14}" y="${n.y + 77}" class="txt-sub" font-size="12.6" fill="${th.subInk}">${n.sub}</text>
+            <text x="${n.x + 14}" y="${n.y + 55}" class="txt-mono" font-size="10.8" fill="${t.ink}">${n.tech || ''}</text>
+            <text x="${n.x + 14}" y="${n.y + 77}" class="txt-sub" font-size="12.6" fill="${th.subInk}">${n.sub || ''}</text>
           `;
         }
 
         out.push(`<g class="arch-node${isSel ? ' is-selected' : ''}${focused ? ' is-focused' : ''}" data-id="${n.id}">${body}</g>`);
       }
 
-      out.push(`
-        <g transform="translate(0, 976)">
-          <line x1="250" y1="8" x2="294" y2="8" stroke="#4338ca" stroke-width="2.2" stroke-linecap="round" />
-          <text x="304" y="13" class="txt-sub" font-size="14" fill="${th.subInk}">Local IPC / Data Flow</text>
-          <line x1="510" y1="8" x2="554" y2="8" stroke="#b91c1c" stroke-width="2.0" stroke-dasharray="6 5" stroke-linecap="round" />
-          <text x="564" y="13" class="txt-sub" font-size="14" fill="${th.subInk}">Policy-Gated Cloud (Off by Default)</text>
-          <line x1="850" y1="8" x2="894" y2="8" stroke="#b91c1c" stroke-width="2.6" stroke-linecap="round" />
-          <text x="904" y="13" class="txt-sub" font-size="14" fill="#991b1b">Security Invariant (Read-Only Core)</text>
-          <text x="1632" y="13" text-anchor="end" class="txt-mono" font-size="11.5" fill="${th.subInk}">IR: ${ARCHITECTURE_IR.schema}</text>
-        </g>
-      `);
+      out.push(renderLegend(th));
 
       svg.classList.toggle('has-focus', state.securityOnly || !!state.selectedId);
       svg.innerHTML = out.join('');
@@ -686,6 +691,83 @@
       });
     }
 
+    // =========================================================================
+    // 5. FONT-EMBEDDED PORTABLE SVG & 2× PNG EXPORT ENGINE
+    //    Fetches & base64-inlines @font-face rules directly into <svg><defs><style>
+    //    so exported SVG and 2× PNG preserve 100% of hand-drawn typography.
+    // =========================================================================
+    const FONT_CSS_URL = 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=JetBrains+Mono:wght@400;600&family=Patrick+Hand&display=swap';
+    let cachedEmbeddedFontCss = null;
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function getEmbeddedFontCss() {
+      if (cachedEmbeddedFontCss !== null) return cachedEmbeddedFontCss;
+      try {
+        const res = await fetch(FONT_CSS_URL);
+        if (!res.ok) throw new Error('Font CSS fetch failed');
+        let css = await res.text();
+        const urlMatches = [...css.matchAll(/url\((https:\/\/[^)]+)\)/g)];
+        const uniqueUrls = [...new Set(urlMatches.map(m => m[1]))];
+        const replacements = await Promise.all(uniqueUrls.map(async (u) => {
+          try {
+            const fRes = await fetch(u);
+            if (!fRes.ok) return [u, u];
+            const dataUrl = await blobToDataUrl(await fRes.blob());
+            return [u, dataUrl];
+          } catch (_) {
+            return [u, u];
+          }
+        }));
+        for (const [orig, dataUrl] of replacements) {
+          css = css.split(orig).join(dataUrl);
+        }
+        cachedEmbeddedFontCss = css;
+      } catch (_) {
+        cachedEmbeddedFontCss = '';
+      }
+      return cachedEmbeddedFontCss;
+    }
+
+    async function buildPortableSvgString() {
+      const fontCss = await getEmbeddedFontCss();
+      const clone = svg.cloneNode(true);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', '1680');
+      clone.setAttribute('height', '1020');
+      clone.setAttribute('viewBox', '0 0 1680 1020');
+
+      const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      styleEl.textContent = `
+        ${fontCss}
+        .txt-title { font-family: 'Caveat', cursive; font-weight: 700; letter-spacing: 0.01em; }
+        .txt-layer { font-family: 'Patrick Hand', cursive, sans-serif; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+        .txt-node  { font-family: 'Patrick Hand', cursive, sans-serif; font-weight: 700; letter-spacing: 0.01em; }
+        .txt-sub   { font-family: 'Patrick Hand', cursive, sans-serif; font-weight: 400; }
+        .txt-mono  { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-weight: 400; }
+        .txt-edge  { font-family: 'Patrick Hand', cursive, sans-serif; font-weight: 700; }
+        .node-ring { opacity: 0; }
+      `;
+      let defs = clone.querySelector('defs');
+      if (!defs) {
+        defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        clone.insertBefore(defs, clone.firstChild);
+      }
+      defs.appendChild(styleEl);
+
+      return new XMLSerializer().serializeToString(clone);
+    }
+
+    // =========================================================================
+    // 6. DRAWER, PAN/ZOOM & CONTROLS
+    // =========================================================================
     const viewport = document.getElementById('viewport');
     const sceneWrap = document.getElementById('scene-wrap');
     const drawer = document.getElementById('drawer');
@@ -708,8 +790,9 @@
 
     function openNodeDrawer(node) {
       state.selectedId = node.id;
-      drawerTag.textContent = node.layer.toUpperCase();
+      drawerTag.textContent = (node.layer || 'COMPONENT').toUpperCase();
       drawerTitle.textContent = node.title;
+
       const rel = ARCHITECTURE_IR.edges.filter(e => e.from === node.id || e.to === node.id);
       const edgesHtml = rel.map(e => {
         const otherId = e.from === node.id ? e.to : e.from;
@@ -718,12 +801,17 @@
         return `<li><strong>${arrow} ${other ? other.title : otherId}</strong>${e.label ? ' · ' + e.label : ''}</li>`;
       }).join('') || '<li>No direct edges</li>';
 
+      const pathBlock = node.path ? `<div class="drawer-meta">source: ${node.path}</div>` : '';
+      const repoLink = (ARCHITECTURE_IR.meta.repoBase && node.path)
+        ? `<a class="drawer-link" href="${ARCHITECTURE_IR.meta.repoBase + node.path}" target="_blank" rel="noopener noreferrer">Open Source ↗</a>`
+        : '';
+
       drawerBody.innerHTML = `
-        <p class="drawer-desc">${node.desc}</p>
-        <div class="drawer-meta">source: ${node.path}</div>
+        <p class="drawer-desc">${node.desc || ''}</p>
+        ${pathBlock}
         <div class="drawer-edges-title">Connected Flows</div>
         <ul class="drawer-edges">${edgesHtml}</ul>
-        <a class="drawer-link" href="${ARCHITECTURE_IR.meta.repoBase + node.path}" target="_blank" rel="noopener noreferrer">Open Source ↗</a>
+        ${repoLink}
       `;
       drawer.classList.add('open');
       compile();
@@ -731,18 +819,17 @@
 
     function openIRDrawer() {
       state.selectedId = null;
-      drawerTag.textContent = 'TYPED JSON IR';
-      drawerTitle.textContent = ARCHITECTURE_IR.schema;
+      drawerTag.textContent = 'ARCHITECTURE IR';
+      drawerTitle.textContent = 'JSON Definition';
       const jsonStr = JSON.stringify(ARCHITECTURE_IR, null, 2);
       drawerBody.innerHTML = `
-        <p class="drawer-desc">Any text LLM emits this deterministic Typed JSON IR; the compiler renders both Pure-White Whiteboard and Watercolor hand-drawn architecture diagrams with zero image-generation models.</p>
         <pre class="ir-pre" id="irPre"></pre>
-        <button class="copy-btn" id="copyIrBtn" type="button">Copy JSON IR</button>
+        <button class="copy-btn" id="copyIrBtn" type="button">Copy JSON</button>
       `;
       document.getElementById('irPre').textContent = jsonStr;
       document.getElementById('copyIrBtn').addEventListener('click', () => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(jsonStr).then(() => showToast('JSON IR copied to clipboard'));
+          navigator.clipboard.writeText(jsonStr).then(() => showToast('JSON copied to clipboard'));
         } else {
           const ta = document.createElement('textarea');
           ta.value = jsonStr;
@@ -750,7 +837,7 @@
           ta.select();
           document.execCommand('copy');
           document.body.removeChild(ta);
-          showToast('JSON IR copied to clipboard');
+          showToast('JSON copied to clipboard');
         }
       });
       drawer.classList.add('open');
@@ -768,7 +855,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), 2000);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
     }
 
     let dragging = false, sx = 0, sy = 0;
@@ -797,6 +884,13 @@
     const btnWB = document.getElementById('btnWB');
     const btnWC = document.getElementById('btnWC');
     const btnSec = document.getElementById('btnSec');
+
+    if (hasSecurityItems) {
+      btnSec.classList.remove('hidden');
+      if (ARCHITECTURE_IR.meta.securityButtonLabel) {
+        btnSec.textContent = ARCHITECTURE_IR.meta.securityButtonLabel;
+      }
+    }
 
     btnWB.addEventListener('click', () => {
       state.mode = 'whiteboard';
@@ -835,20 +929,22 @@
       fitStage();
     });
 
-    document.getElementById('btnSvg').addEventListener('click', () => {
-      const xml = new XMLSerializer().serializeToString(svg);
+    document.getElementById('btnSvg').addEventListener('click', async () => {
+      showToast('Embedding fonts & exporting SVG...');
+      const xml = await buildPortableSvgString();
       const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `architecture-${state.mode}.svg`;
+      a.download = `${exportSlug()}-${state.mode}.svg`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Exported vector SVG');
+      showToast('Exported SVG with embedded fonts');
     });
 
-    document.getElementById('btnPng').addEventListener('click', () => {
-      const xml = new XMLSerializer().serializeToString(svg);
+    document.getElementById('btnPng').addEventListener('click', async () => {
+      showToast('Embedding fonts & rendering 2× PNG...');
+      const xml = await buildPortableSvgString();
       const img = new Image();
       const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -863,13 +959,18 @@
         URL.revokeObjectURL(url);
         const a = document.createElement('a');
         a.href = c.toDataURL('image/png');
-        a.download = `architecture-${state.mode}-2x.png`;
+        a.download = `${exportSlug()}-${state.mode}-2x.png`;
         a.click();
-        showToast('Exported 2× PNG');
+        showToast('Exported 2× PNG with embedded fonts');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast('PNG export failed');
       };
       img.src = url;
     });
 
+    document.title = ARCHITECTURE_IR.meta.title || 'System Architecture';
     window.addEventListener('resize', fitStage);
     compile();
     fitStage();

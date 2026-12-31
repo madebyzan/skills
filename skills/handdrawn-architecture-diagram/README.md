@@ -1,17 +1,20 @@
-# Hand-Drawn Architecture Diagram (`Typed JSON IR → SVG`)
+# Hand-Drawn Architecture Diagram Skill
 
-Generate principal-grade, hand-drawn software architecture diagrams using **pure text LLMs**—no image-generation models required.
+Generate engineering-grade, English-first, hand-drawn software architecture diagrams purely from a **typed JSON IR** compiled deterministically into interactive SVG/HTML — with zero image-generation models.
 
-## Why Typed JSON IR?
+## Highlights
 
-- **100% deterministic & source-grounded**: Every layer, component, port, protocol, and security invariant comes from structured JSON (`archify.architecture.ir/v3`).
-- **Two built-in visual editions**:
-  - **Pure-White Whiteboard** (`#ffffff` default, double-pass organic ink, diagonal chisel-marker hachure accents, warm title highlighter).
-  - **Editorial Watercolor** (`#f5efe4` cold-press paper with restrained mineral washes).
-- **Professional layered layout**: Top-to-bottom abstraction layers inside the Host Boundary, orthogonal External Trust Boundaries on the right, dedicated non-crossing routing corridors, and zero-flicker interactive inspection + SVG / 2× PNG export.
+- **Deterministic JSON IR Pipeline**: Any text LLM can author, diff, and refine the architecture JSON without fighting pixel-generation artifacts or garbled labels.
+- **Dual Material Themes**:
+  - **Whiteboard (default)**: Pure `#ffffff` background, crisp color-coded markers, diagonal hachure accents, and double-pass rough strokes.
+  - **Watercolor**: Warm `#f5efe4` paper ground with soft zone washes.
+- **Professional Layered Layout**: Dedicated `1680×1020` multi-tier host grid, right-hand external trust boundaries, explicit routing corridors, and top-pass floating edge pills.
+- **Zero-Flicker Interaction**: Hover lifts cards cleanly without dimming the diagram; click any component to inspect its description, connected flows, and source path.
+- **Font-Embedded SVG & 2× PNG Export**: Automatically fetches and base64-inlines `Caveat`, `Patrick Hand`, and `JetBrains Mono` `@font-face` rules into exported SVGs and 2× PNGs so hand-drawn typography stays intact everywhere.
 
-## Quick Start
+## Directory Layout
 
-1. Follow `SKILL.md` and `references/ir-schema.md` to emit an `archify.architecture.ir/v3` JSON object from your codebase.
-2. Replace `ARCHITECTURE_IR` inside `templates/ir-handdrawn-renderer.html` with your JSON.
-3. Open the HTML file in any browser to inspect, switch between Whiteboard and Watercolor, highlight security invariants, copy the JSON IR, or export SVG / 2× PNG.
+- `SKILL.md` — Core workflow, layout rules, and quality checklist.
+- `references/ir-schema.md` — JSON IR field reference, tone palette, built-in icons, and corridor geometry.
+- `templates/ir-handdrawn-renderer.html` — Ready-to-use zero-dependency HTML/SVG compiler and exporter.
+- `examples/knovum-architecture.ir.json` — Complete production reference IR.

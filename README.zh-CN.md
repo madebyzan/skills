@@ -53,7 +53,7 @@ npx skills remove naming-conventions
 | Skill | 简介 | 文档 |
 | --- | --- | --- |
 | [`naming-conventions`](./skills/naming-conventions/) | 面向 TypeScript/Vue/React、Rust 与 Python 的领域驱动命名规范，内置零依赖 Python 3.9+ 结构审计脚本与模块化语言参考。 | [中文说明](./skills/naming-conventions/README.zh-CN.md) · [English](./skills/naming-conventions/README.md) · [SKILL.md](./skills/naming-conventions/SKILL.md) |
-| [`handdrawn-architecture-diagram`](./skills/handdrawn-architecture-diagram/) | 面向软件、数据与 AI 系统的手绘工程架构图工作流，涵盖事实建模、拓扑选型、暖纸墨线视觉系统与可复用提示词库。 | [中文说明](./skills/handdrawn-architecture-diagram/README.zh-CN.md) · [English](./skills/handdrawn-architecture-diagram/README.md) · [SKILL.md](./skills/handdrawn-architecture-diagram/SKILL.md) |
+| [`handdrawn-architecture-diagram`](./skills/handdrawn-architecture-diagram/) | 基于结构化 JSON IR 确定性编译生成专业级英文手绘软件架构图（纯前端 SVG/HTML，无需生图模型），支持纯白白板与水彩双主题切换、零闪烁交互检视以及字体完整内嵌的 SVG / 2× PNG 导出。 | [中文说明](./skills/handdrawn-architecture-diagram/README.zh-CN.md) · [English](./skills/handdrawn-architecture-diagram/README.md) · [SKILL.md](./skills/handdrawn-architecture-diagram/SKILL.md) |
 
 ## 仓库结构
 
@@ -68,11 +68,14 @@ skills/
 │   │   ├── README.zh-CN.md
 │   │   ├── references/
 │   │   │   ├── architecture-method.md
+│   │   │   ├── ir-schema.md
 │   │   │   ├── prompt-library.md
 │   │   │   └── visual-language.md
 │   │   ├── templates/
-│   │   │   └── architecture-brief.md
+│   │   │   ├── architecture-brief.md
+│   │   │   └── ir-handdrawn-renderer.html
 │   │   └── examples/
+│   │       ├── knovum-architecture.ir.json
 │   │       └── support-qa-pipeline.md
 │   └── naming-conventions/
 │       ├── SKILL.md

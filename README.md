@@ -53,7 +53,7 @@ Copy any skill folder under `skills/<skill-name>/` into your agent's skills dire
 | Skill | Description | Documentation |
 | --- | --- | --- |
 | [`naming-conventions`](./skills/naming-conventions/) | Domain-driven naming standards for TypeScript/Vue/React, Rust, and Python with a zero-dependency Python 3.9+ structural auditor script and modular references. | [README](./skills/naming-conventions/README.md) · [中文](./skills/naming-conventions/README.zh-CN.md) · [SKILL.md](./skills/naming-conventions/SKILL.md) |
-| [`handdrawn-architecture-diagram`](./skills/handdrawn-architecture-diagram/) | Publication-grade software, data, and AI architecture diagramming with evidence-first fact modeling, topology selection, a warm paper-and-ink visual system, and reusable prompts. | [README](./skills/handdrawn-architecture-diagram/README.md) · [中文](./skills/handdrawn-architecture-diagram/README.zh-CN.md) · [SKILL.md](./skills/handdrawn-architecture-diagram/SKILL.md) |
+| [`handdrawn-architecture-diagram`](./skills/handdrawn-architecture-diagram/) | English-first, hand-drawn software architecture diagrams compiled deterministically from a typed JSON IR into interactive SVG/HTML (zero image-generation models), with pure-white Whiteboard & Editorial Watercolor themes and font-embedded SVG/2× PNG export. | [README](./skills/handdrawn-architecture-diagram/README.md) · [中文](./skills/handdrawn-architecture-diagram/README.zh-CN.md) · [SKILL.md](./skills/handdrawn-architecture-diagram/SKILL.md) |
 
 ## Repository Structure
 
@@ -68,11 +68,14 @@ skills/
 │   │   ├── README.zh-CN.md
 │   │   ├── references/
 │   │   │   ├── architecture-method.md
+│   │   │   ├── ir-schema.md
 │   │   │   ├── prompt-library.md
 │   │   │   └── visual-language.md
 │   │   ├── templates/
-│   │   │   └── architecture-brief.md
+│   │   │   ├── architecture-brief.md
+│   │   │   └── ir-handdrawn-renderer.html
 │   │   └── examples/
+│   │       ├── knovum-architecture.ir.json
 │   │       └── support-qa-pipeline.md
 │   └── naming-conventions/
 │       ├── SKILL.md

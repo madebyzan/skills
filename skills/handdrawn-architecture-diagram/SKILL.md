@@ -1,62 +1,42 @@
 ---
 name: handdrawn-architecture-diagram
-description: Create jaw-dropping, publication-grade software, data, and AI architecture diagrams using code-native renderers (Precision SVG, Interactive HTML/SVG Signal Flow, 2.5D Axonometric Exploded Stacks, or Three.js/WebGL 3D Topologies) with optional editorial illustration support. Works with ANY text or coding LLM without requiring image generation tools.
+description: Design and compile professional, English-first, hand-drawn software architecture diagrams from a deterministic Typed JSON IR (archify.architecture.ir/v3) into a zero-dependency interactive SVG/HTML renderer with Pure-White Whiteboard and Editorial Watercolor modes—no image-generation model required.
 ---
-# Architecture Diagram Studio (v3 — Code-Native & Multi-Archetype)
 
-Translate real technical systems into **architecturally accurate, visually unforgettable diagrams**. Never default to a flat, generic 4-row Visio flowchart—match the system's real topology to a deliberate visual archetype and render it natively in code so **any LLM** (with or without image generation) can deliver retina-sharp, deterministic, interactive, exportable architecture diagrams.
+# Hand-Drawn Architecture Diagram (Typed JSON IR → SVG Compiler)
 
-**Priority hierarchy**: `Architecture Accuracy > Topology-Archetype Fit > Spatial & Typographic Hierarchy > Material Craft`.
+Build principal-grade, hand-drawn software architecture diagrams using **pure text models**—no image-generation model, no hallucinated labels, no jagged fake-sketchy clutter, and zero hover flicker.
 
-## Core Paradigm Shift (v3)
+## Core Pipeline
 
-1. **Code-Native First (Model-Agnostic)**: Default to deterministic code renderers (**Precision SVG**, **Interactive HTML/SVG**, **2.5D CSS/SVG Axonometric Cutaway**, or **Three.js/WebGL**) instead of raster image generation. Every label is razor-sharp, every arrow is 100% verified, and any coding/text LLM can execute the skill.
-2. **Topology-Driven Archetypes (No One-Size-Fits-All Box Grids)**: Different architectures demand fundamentally different visual forms—never cram every system into stacked rectangles.
-3. **Exhibition-Grade Craft**: Replace flat Visio grids with spatial depth (floating 2.5D planes or 3D stacks), architectural leader lines, kinetic signal pulses, 90/10 monochrome-to-accent contrast, and editorial typography.
+1. **Source Grounding (Never Guess)**
+   - Inspect the real repository, README, manifests, crates/packages, and security boundaries first.
+   - Record exact component names, runtime processes, ports, protocols, storage engines, and security invariants (e.g. credential isolation, opt-in cloud defaults).
+2. **Emit Typed JSON IR (`archify.architecture.ir/v3`)**
+   - Follow `references/ir-schema.md` strictly.
+   - Default to **English** for all architecture labels, layer headers, edge tags, and technical subtitles so hand-lettered fonts (`Caveat`, `Patrick Hand`, `JetBrains Mono`) render cleanly and consistently across platforms.
+3. **Compile via the Zero-Dependency Hand-Drawn SVG Renderer**
+   - Inject your generated `ARCHITECTURE_IR` into `templates/ir-handdrawn-renderer.html`.
+   - The compiler produces a self-contained single-file HTML/SVG viewer with:
+     - **Pure-White Whiteboard** (`#ffffff` default, double-pass Excalidraw-grade organic ink, chisel-marker hachure accents, warm highlighter title swipe)
+     - **Editorial Watercolor** (`#f5efe4` warm cold-press paper, restrained mineral watercolor washes)
+     - **Zero-flicker hover** (card lift + soft ink ring only; never dims the full canvas on hover)
+     - **Click-to-inspect source drawer**, **Security Invariant isolation**, **JSON IR viewer/copy**, and **Vector SVG / 2× PNG export**.
 
-## Step 1: Match System Topology to Visual Archetype
+## Architectural Layout Laws
 
-Before choosing colors or writing code, classify the architecture and select its matching visual archetype:
+1. **Strict Vertical Abstraction Stack (Inside Host Boundary)**
+   - Top → Bottom: `1. Presentation / Client` → `IPC / API Bus` → `2. Core Runtime` → `3. Isolated Workers / Subprocesses` → `4. Local Persistence / Data Stores`.
+2. **Orthogonal External Trust Boundaries**
+   - Place external integrations (`Browser Extensions`, `External Protocols / MCP / ACP`, `Optional Cloud / BYOK`) in a dedicated right-hand column aligned vertically with the exact internal layers they communicate with.
+3. **Dedicated Non-Crossing Routing Corridors**
+   - Reserve a left gutter for Core → Persistence links, a clean center gap between workers for security-invariant paths (e.g., `Unix 0600` read-only), and a right trust-boundary gutter for cross-boundary arrows.
+   - Never route an arrow across a card body or behind a text label; always render edge pill labels in a dedicated top SVG layer after all wire strokes.
+4. **Restrained Visual Craft**
+   - Pure white `#ffffff` whiteboard background by default; zero SaaS navbars or noisy toolbars; single compact floating bottom dock; generous margins on all 4 sides.
 
-| System Topology | Mandatory Visual Archetype | Best Code Renderer |
-| --- | --- | --- |
-| **Full-Stack / Desktop / OS / Layered Platform** (e.g., Tauri/Electron app, cloud platform) | **2.5D Axonometric Exploded Stack** or **3D Interactive Glass Stack** — use Z-axis elevation for UI / Core / Runtime / Storage planes with external protocols docking on the perimeter | HTML + CSS 3D / SVG Axonometric, or Three.js/WebGL |
-| **AI / RAG / Data Processing Pipeline** | **Swiss Signal-Flow Schematic** — horizontal metro/circuit flow with weighted paths, explicit filter/branch gates, and minimal box chrome | Interactive HTML + SVG Signal Flow |
-| **Security Gateway / Protocol / Multi-Client Boundary** (e.g., MCP OAuth, Zero-Trust) | **Concentric Trust Boundary / Optical Aperture Bus** — inner vault, guarded gates, perimeter clients, live pass/reject packets | Interactive HTML + SVG |
-| **Microservices / Event-Driven Mesh** | **Hub-and-Bus Radial Topology** — central event spine or radial hub with zero crossing spaghetti wires | Precision SVG or Interactive HTML + SVG |
-| **Static README / RFC / Paper Figure** | **Editorial Technical Monograph SVG** — asymmetric golden-ratio layout, max 2 enclosure levels, 1-bit micro-schematics, leader-line marginalia | Standalone Precision SVG |
+## Bundled Resources
 
-## Step 2: Select Rendering Engine
-
-| Renderer | When to Choose | Output Characteristics |
-| --- | --- | --- |
-| **R1 — Precision SVG** | Static docs, GitHub READMEs, RFCs, print/PDF embedding | Zero external JS dependencies, crisp vector scaling, deterministic routing |
-| **R2 — Interactive HTML + SVG Signal Flow** | Web docs, interactive explainers, architecture reviews | Animated directional signal pulses, flow-scenario filters, click-to-inspect paths, 1-click SVG export |
-| **R3 — 2.5D Axonometric Exploded Stack (Default for Layered Systems)** | Desktop apps, full-stack systems, product architecture pages | True spatial depth with floating translucent planes, interactive Explode/Flat toggle, hairline leader lines, zero nested-box clutter |
-| **R4 — Three.js / WebGL 3D Topology** | Hero demos, launches, investor pitches, complex spatial meshes | Orbit rotation, real lighting/depth, 3D particle flows (always pair with clean HTML HUD labels so typography stays crisp) |
-| **R5 — Editorial Raster Illustration (Optional)** | Only when image generation is available AND the diagram is a compact 5–8 node conceptual blog hero | Pen-and-wash monograph illustration; never use for >8-node dense routing |
-
-## Step 3: Fact Extraction & Verification Protocol
-
-1. **Extract before designing**: Identify system boundaries, core layers/stages, active components, data stores, external actors, exact protocols, and opt-in vs. always-local invariants. Tag every fact as `explicit`, `inferred` (structural grouping only), or `unknown`.
-2. **Distill ruthlessly**: Cap overview diagrams at **8–14 primary focal nodes**. Every node carries only **Component Name + 3–5 word role** (move detailed module paths, crate lists, and library stacks into the interactive inspector panel or marginalia—never dump 7 library names onto a diagram card).
-3. **Zero hallucination & zero KPIs**: Never invent databases, queues, gateways, or connections absent from the source. Never include unrequested counts, percentages, latencies, or marketing slogans.
-
-## Step 4: Aesthetic & Layout Standards (See `references/visual-language.md`)
-
-Enforce the **5 Exhibition-Grade Craft Rules**:
-1. **No Flat Box-in-Box Grids**: Express layers via Z-axis planes (2.5D/3D), open left-rail datum bands, or architectural leader lines—max 2 enclosure levels.
-2. **90/10 Material & Color Contrast**: 90% sunlit gallery white / warm cotton / architectural vellum + crisp deep ink; reserve 1 primary focal accent (e.g., Cobalt `#014FC1` or Industrial Vermilion `#EA580C`) strictly for active signal paths and primary boundaries.
-3. **Living Flow Over Dead Wires**: In HTML/SVG/WebGL outputs, replace static black spaghetti lines with clean bus channels, flow-scenario selectors (e.g., *"Trace Auth Flow"*, *"Trace Local Search"*), and animated directional signal pulses.
-4. **Architectural Title Block & Bottom Rail**: Top-left editorial masthead (display title + mono topology subtitle, no underline); bottom hairline legend rail + numbered marginalia (`① ② ③`). Ban floating top-right `LEGEND` boxes.
-5. **1-Bit Micro-Schematics & Crisp Typography**: Use razor-sharp HTML/SVG typography (`Plus Jakarta Sans` + `Inter` + `JetBrains Mono`) and minimalist 1-bit technical symbols—never blurry WebGL text, emojis, neon glows, or glossy AI gradients.
-
-## 6-Point Verification Gate
-
-Before delivering any diagram, verify all six gates:
-1. **Source-traceable**: Zero hallucinated components, stores, protocols, or cloud paths.
-2. **Directional & flow integrity**: Every local sync call, IPC rail, external protocol, and opt-in network path originates and terminates at the exact verified component.
-3. **Archetype fit**: Layout matches the real system topology (not a generic 4×4 rectangle grid).
-4. **Zero visual clutter**: No crossing text, no >2 nested boxes, no muddy 4-pastel palette, no library dumps inside cards.
-5. **Interactive & responsive**: Every control, flow filter, explode toggle, and inspector works with zero console errors.
-6. **Instant 3-second comprehension**: System boundary, core engine weight, and primary flow read immediately at normal viewing scale.
+- `references/ir-schema.md` — Full `archify.architecture.ir/v3` schema, corridor rules, and QA checklist.
+- `templates/ir-handdrawn-renderer.html` — Production single-file JSON IR → Hand-Drawn SVG compiler (Whiteboard + Watercolor).
+- `examples/knovum-architecture.ir.json` — Verified reference IR for `madebyzan/knovum @ d117547`.

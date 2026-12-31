@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Architecture · Typed JSON IR Hand-Drawn Renderer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: 'Caveat', 'Architects Daughter', cursive;
+      --font-hand: 'Patrick Hand', 'Architects Daughter', 'Segoe Print', cursive, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-hand);
+      background: #ffffff;
+      color: #1c2433;
+      transition: background-color 0.25s ease;
+    }
+    body.mode-watercolor {
+      background: #f5efe4;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+    }
+    #viewport.dragging { cursor: grabbing; }
+
+    #scene-wrap {
+      flex-shrink: 0;
+      width: 1680px;
+      height: 1020px;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    svg#diagram {
+      display: block;
+      width: 1680px;
+      height: 1020px;
+      overflow: visible;
+    }
+
+    /* Smooth, ZERO-FLICKER hover states (never dims the rest of the diagram on hover) */
+    .arch-node {
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .arch-node:hover {
+      transform: translateY(-2px);
+      filter: drop-shadow(0 5px 12px rgba(15, 23, 42, 0.10));
+    }
+    .arch-node .node-ring {
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      pointer-events: none;
+    }
+    .arch-node:hover .node-ring,
+    .arch-node.is-selected .node-ring {
+      opacity: 1;
+    }
+
+    .arch-edge {
+      transition: opacity 0.22s ease;
+    }
+    svg.has-focus .arch-node:not(.is-focused) {
+      opacity: 0.28;
+      transition: opacity 0.22s ease;
+    }
+    svg.has-focus .arch-edge:not(.is-focused) {
+      opacity: 0.15;
+    }
+
+    .txt-title { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.01em; }
+    .txt-layer { font-family: var(--font-hand); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .txt-node  { font-family: var(--font-hand); font-weight: 700; letter-spacing: 0.01em; }
+    .txt-sub   { font-family: var(--font-hand); font-weight: 400; }
+    .txt-mono  { font-family: var(--font-mono); font-weight: 400; }
+    .txt-edge  { font-family: var(--font-hand); font-weight: 700; }
+
+    /* Minimal floating pill dock */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 254, 250, 0.94);
+      border: 1.5px solid rgba(28, 36, 51, 0.18);
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.10);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+      max-width: calc(100vw - 24px);
+      flex-wrap: nowrap;
+      justify-content: center;
+    }
+    .dock-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #2c384b;
+      font-family: var(--font-hand);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+    .dock-btn:hover { background: rgba(28, 36, 51, 0.07); }
+    .dock-btn.active { background: #1e293b; color: #fffdf8; }
+    .dock-btn.sec-on { background: #b91c1c; color: #ffffff; }
+    .dock-sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(28, 36, 51, 0.16);
+      margin: 0 2px;
+    }
+
+    /* Slide-over Inspector / JSON IR Drawer */
+    .drawer {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: min(390px, calc(100vw - 32px));
+      max-height: calc(100vh - 92px);
+      overflow-y: auto;
+      background: rgba(255, 253, 248, 0.97);
+      border: 1.8px solid #263142;
+      border-radius: 14px;
+      box-shadow: 4px 6px 0 rgba(28, 36, 51, 0.10), 0 14px 32px rgba(15, 23, 42, 0.12);
+      padding: 16px 18px;
+      z-index: 30;
+      display: none;
+    }
+    .drawer.open { display: block; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .drawer-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      margin-bottom: 6px;
+    }
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+    .drawer-close {
+      border: none;
+      background: rgba(15, 23, 42, 0.06);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+      color: #334155;
+      flex-shrink: 0;
+    }
+    .drawer-desc {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+    .drawer-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: #334155;
+      background: rgba(15, 23, 42, 0.045);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+    .drawer-edges-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .drawer-edges {
+      list-style: none;
+      margin-bottom: 12px;
+    }
+    .drawer-edges li {
+      font-size: 14px;
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(51, 65, 85, 0.16);
+      color: #1e293b;
+    }
+    .drawer-link {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: #1d4ed8;
+      text-decoration: none;
+      border-bottom: 1.5px dashed #1d4ed8;
+      padding-bottom: 2px;
+    }
+    .ir-pre {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.48;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      max-height: 54vh;
+      white-space: pre;
+      margin-bottom: 10px;
+    }
+    .copy-btn {
+      border: 1.5px solid #1e293b;
+      background: #1e293b;
+      color: #fff;
+      font-family: var(--font-hand);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #1e293b;
+      color: #fffdf8;
+      font-size: 14px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 40;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body class="mode-whiteboard">
+  <div id="viewport">
+    <div id="scene-wrap">
+      <svg id="diagram" viewBox="0 0 1680 1020" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </div>
+
+  <aside class="drawer" id="drawer" aria-live="polite">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-tag" id="drawerTag">COMPONENT</div>
+        <div class="drawer-title" id="drawerTitle">Node</div>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" title="Close">✕</button>
+    </div>
+    <div id="drawerBody"></div>
+  </aside>
+
+  <nav class="dock" aria-label="Architecture diagram controls">
+    <button class="dock-btn active" id="btnWB" type="button">Whiteboard</button>
+    <button class="dock-btn" id="btnWC" type="button">Watercolor</button>
+    <span class="dock-sep"></span>
+    <button class="dock-btn" id="btnSec" type="button">Security Invariant</button>
+    <button class="dock-btn" id="btnIR" type="button">JSON IR</button>
+    <button class="dock-btn" id="btnReset" type="button">Reset</button>
+    <button class="dock-btn" id="btnSvg" type="button">Export SVG</button>
+    <button class="dock-btn" id="btnPng" type="button">Export 2× PNG</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. TYPED ARCHITECTURE JSON IR (Replace with your archify.architecture.ir/v3)
+    // =========================================================================
+    const ARCHITECTURE_IR = {
+      schema: 'archify.architecture.ir/v3',
+      meta: {
+        title: 'Knovum System Architecture',
+        subtitle: 'v0.6.2 · Local-First Tauri 2 Desktop App · Source Baseline: madebyzan/knovum @ d117547 (MIT)',
+        repoBase: 'https://github.com/madebyzan/knovum/tree/d117547/'
+      },
+      boundaries: [
+        { id: 'local_host', title: 'LOCAL DESKTOP HOST · TAURI 2 (macOS 14+ / Windows 10/11 · 100% Local-First)', x: 28, y: 88, w: 1188, h: 866, tone: 'slate', outer: true, dashed: true },
+        { id: 'layer_webview', title: '1. PRESENTATION LAYER · WEBVIEW PROCESS (Vue 3.5 · Pinia 4 · Konva 10 · TipTap 3.35)', x: 50, y: 128, w: 1144, h: 146, tone: 'cobalt', dashed: true },
+        { id: 'layer_rust', title: '2. CORE RUNTIME · RUST PROCESS (src-tauri · 17 Workspace Crates)', x: 50, y: 364, w: 1144, h: 158, tone: 'indigo', dashed: true },
+        { id: 'layer_workers', title: '3. ON-DEVICE COMPUTE SUBPROCESSES (100% Local Execution · Zero Secret Access)', x: 112, y: 582, w: 1082, h: 142, tone: 'teal', dashed: true },
+        { id: 'layer_storage', title: '4. LOCAL PERSISTENCE LAYER (Host Disk · Zero Cloud Dependency)', x: 50, y: 786, w: 1144, h: 148, tone: 'ochre', dashed: true },
+        { id: 'external_zone', title: 'EXTERNAL TRUST BOUNDARIES', x: 1258, y: 88, w: 394, h: 866, tone: 'slate', outer: true, dashed: true },
+        { id: 'ext_browser', title: 'BROWSER & SOCIAL PUBLISHING', x: 1278, y: 128, w: 354, h: 256, tone: 'sky', dashed: true },
+        { id: 'ext_protocols', title: 'EXTERNAL AGENT PROTOCOLS', x: 1278, y: 404, w: 354, h: 254, tone: 'plum', dashed: true },
+        { id: 'ext_cloud', title: 'OPTIONAL CLOUD / BYOK (OFF BY DEFAULT)', x: 1278, y: 678, w: 354, h: 256, tone: 'crimson', dashed: true }
+      ],
+      nodes: [
+        { id: 'ui_canvas', layer: 'WebView Process', title: 'Spatial Canvas & Mindmap', tech: 'Konva 10 · JSON Canvas · Markmap', sub: '60fps infinite board & Stacked Folio', x: 68, y: 162, w: 264, h: 96, tone: 'cobalt', icon: 'canvas', path: 'src/features/spaces/canvas', desc: '60fps Konva 10 infinite spatial canvas with native .canvas (JSON Canvas), Stacked Folio decks, and Markmap mindmaps.' },
+        { id: 'ui_reader', layer: 'WebView Process', title: 'Multi-Source Reader', tech: 'PDF · DOCX · Sheets · Code', sub: 'Inline Ask Knovum diffs & translation', x: 350, y: 162, w: 264, h: 96, tone: 'cobalt', icon: 'book', path: 'src/features/spaces/reading', desc: 'Unified reader/editor for PDF (pdfjs-dist), DOCX, spreadsheets, code, and sandboxed web with inline Ask Knovum diffs.' },
+        { id: 'ui_capture', layer: 'WebView Process', title: 'Quick Capture & Voice', tech: 'Global Bar · Push-to-Talk', sub: 'Silent Voice to Inbox + local triage', x: 632, y: 162, w: 264, h: 96, tone: 'cobalt', icon: 'mic', path: 'src/features/quick-capture', desc: 'Global quick-capture bar and silent push-to-talk Voice to Inbox with local assisted triage.' },
+        { id: 'ui_publish', layer: 'WebView Process', title: 'Media & Publishing', tech: 'Image Layer · 5× Speech Studio', sub: 'Social Publishing Center', x: 914, y: 162, w: 262, h: 96, tone: 'cobalt', icon: 'layers', path: 'src/features/spaces/publishing', desc: 'Image Layer Studio, 5-engine local Speech Studio, and multi-platform Social Publishing Center.' },
+        { id: 'ipc_bus', layer: 'Process Boundary', title: 'Tauri IPC Bus   ·   Typed Commands · Async Events · Rust FFI', tech: '', sub: '', x: 196, y: 298, w: 852, h: 40, tone: 'indigo', bus: true, path: 'src-tauri/src', desc: 'Strictly typed Tauri 2 IPC bridge mediating all WebView commands, streaming events, and Rust FFI calls.' },
+        { id: 'rust_graph', layer: 'Rust Core Process', title: 'Knowledge Graph Engine', tech: 'spaces-db · [[WikiLink]]', sub: 'knovum-node:// · Derivation Receipts', x: 68, y: 398, w: 264, h: 106, tone: 'indigo', icon: 'graph', path: 'crates/spaces-knowledge', desc: 'Manages typed graph relations, native [[WikiLink]], knovum-node:// URIs, and revision-locked Derivation Receipts.' },
+        { id: 'rust_ai', layer: 'Rust Core · Control Plane', title: 'AI Orchestrator & Policy', tech: '3-Mode Approvals · Space Policy', sub: 'Local-first router · Signed registry', x: 350, y: 398, w: 264, h: 106, tone: 'ochre', icon: 'shield', security: true, path: 'src-tauri/src/ai', desc: 'Central policy & security control plane: 3-mode agent approvals, per-Space AI policies, and sole authorized reader of Unix 0600 secrets.' },
+        { id: 'rust_media', layer: 'Rust Core Process', title: 'Doc & Media Runtime', tech: 'Typst PDF · docx-rs · FFmpeg', sub: 'Video Frame Capture to canvas', x: 632, y: 398, w: 264, h: 106, tone: 'indigo', icon: 'film', path: 'crates/media-runtime', desc: 'Native Typst PDF typesetting (typst-as-lib), docx-rs parsing, and FFmpeg video frame capture to canvas.' },
+        { id: 'rust_gateway', layer: 'Rust Core Process', title: 'Loopback Gateway', tech: '127.0.0.1:47821 · rmcp + axum', sub: 'MCP OAuth 2.1 PKCE · HTTP Bridge', x: 914, y: 398, w: 262, h: 106, tone: 'indigo', icon: 'plug', path: 'src-tauri/src/local_gateway', desc: 'Loopback-only local server (127.0.0.1:47821) exposing OAuth 2.1 PKCE MCP Server and streaming Local HTTP Bridge.' },
+        { id: 'worker_infer', layer: 'On-Device Subprocess', title: 'Inference Worker (inference-worker)', tech: 'Candle + ONNX · Whisper / Qwen3-ASR / Pyannote / HTDemucs', sub: '5× TTS (MOSS / VoxCPM2 / IndexTTS2 / Qwen3 / CosyVoice3) · BiRefNet · OCR', x: 130, y: 616, w: 492, h: 92, tone: 'teal', icon: 'chip', path: 'crates/inference-worker', desc: 'Dedicated local ML runtime (Candle + ONNX Runtime) running ASR, diarization, stem separation, 5 TTS engines, image segmentation, and PP-OCRv6.' },
+        { id: 'worker_python', layer: 'On-Device Subprocess', title: 'Agent Sidecar (knovum-agent)', tech: 'Python · LangGraph · DeepAgents · SQLite Checkpointer', sub: 'Multi-step agent workflows · Strictly isolated from 0600 secrets', x: 672, y: 616, w: 504, h: 92, tone: 'teal', icon: 'bot', path: 'python/pyproject.toml', desc: 'Python LangGraph + DeepAgents orchestration sidecar with SQLite Checkpointer. Zero access to the Unix 0600 Secrets Vault.' },
+        { id: 'store_sqlite', layer: 'Local Persistence', title: 'SQLite + FTS5', tech: 'Single Source of Truth', sub: 'Spaces · Graph relations · Schedules · Full-text', x: 68, y: 822, w: 350, h: 94, tone: 'ochre', icon: 'db', path: 'crates/knovum-sqlite', desc: 'Authoritative local SQLite database storing spaces, knowledge graph edges, publishing schedules, and FTS5 full-text index.' },
+        { id: 'store_lance', layer: 'Local Persistence', title: 'LanceDB Vector Index', tech: 'Local-Only Qwen3-Embedding-0.6B', sub: 'Hybrid RRF fusion with FTS5 · Never cloud', x: 446, y: 822, w: 358, h: 94, tone: 'ochre', icon: 'vector', path: 'crates/knovum-vector-index', desc: 'Permanently local-only Qwen3-Embedding-0.6B vector store fused with FTS5 via Reciprocal Rank Fusion (RRF).' },
+        { id: 'store_vault', layer: 'Security Boundary', title: 'Secrets Vault (Unix 0600)', tech: 'OS File-Mode 0600 Isolation', sub: 'Rust AI Core ONLY · Never Sidecar or MCP', x: 832, y: 822, w: 344, h: 94, tone: 'crimson', icon: 'lock', security: true, path: 'src-tauri/src/secrets', desc: 'Unix 0600 credential vault. Readable ONLY by Rust AI Orchestrator, never via Python Sidecar, never exposed to MCP.' },
+        { id: 'ext_chrome', layer: 'Browser Integration', title: 'Chrome Companion (MV3)', tech: 'Web clipping · Session reuse', sub: 'Talks to Local HTTP Bridge', x: 1296, y: 162, w: 318, h: 92, tone: 'sky', icon: 'puzzle', path: 'browser-extension', desc: 'Manifest V3 Chrome companion extension for web capture and local session reuse over the Loopback HTTP Bridge.' },
+        { id: 'ext_social', layer: 'Social Publishing', title: 'Social Channels', tech: 'WeChat · Xiaohongshu · X', sub: 'Direct local CDP publish', x: 1296, y: 278, w: 318, h: 88, tone: 'sky', icon: 'mega', path: 'src/features/spaces/publishing', desc: 'Direct local Chrome DevTools Protocol (CDP) publishing to WeChat, Xiaohongshu, and X.' },
+        { id: 'ext_mcp', layer: 'External Protocol', title: 'External MCP Clients', tech: 'Claude · Cursor · IDEs', sub: 'OAuth 2.1 PKCE · Per-Space scopes', x: 1296, y: 438, w: 318, h: 92, tone: 'plum', icon: 'mcp', path: 'src-tauri/src/local_gateway', desc: 'External MCP clients authenticated via OAuth 2.1 PKCE with per-Space capability scopes.' },
+        { id: 'ext_acp', layer: 'External Protocol', title: 'Desktop ACP Agents', tech: 'crates/external-agents', sub: 'Local ACP coordination', x: 1296, y: 550, w: 318, h: 90, tone: 'plum', icon: 'agent', path: 'crates/external-agents', desc: 'External desktop agents coordinated locally via the Agent Client Protocol (ACP).' },
+        { id: 'ext_llm', layer: 'Optional Cloud · Off by Default', title: 'BYOK LLMs / Ollama', tech: 'OpenAI · Anthropic · Gemini', sub: 'HTTPS · Only when policy allows', x: 1296, y: 714, w: 318, h: 92, tone: 'crimson', icon: 'cloud', dashed: true, path: 'src-tauri/src/cloud_account', desc: 'Disabled by default. Invoked over HTTPS only when BYOK keys and Space policy permit egress.' },
+        { id: 'ext_r2', layer: 'Optional Cloud · Off by Default', title: 'Optional Cloud / R2', tech: 'api.knovum.app · assets.knovum.app', sub: 'Opt-in sync & asset CDN', x: 1296, y: 824, w: 318, h: 90, tone: 'crimson', icon: 'cloud', dashed: true, path: 'src-tauri/src/cloud_account', desc: 'Optional cloud account & Cloudflare R2 asset sync, disabled by default.' }
+      ],
+      edges: [
+        { id: 'e_w1', from: 'ui_canvas', to: 'ipc_bus', label: '', bidir: true, tone: 'indigo', pts: [[200, 258], [200, 298]] },
+        { id: 'e_w2', from: 'ui_reader', to: 'ipc_bus', label: '', bidir: true, tone: 'indigo', pts: [[482, 258], [482, 298]] },
+        { id: 'e_w3', from: 'ui_capture', to: 'ipc_bus', label: '', bidir: true, tone: 'indigo', pts: [[764, 258], [764, 298]] },
+        { id: 'e_w4', from: 'ui_publish', to: 'ipc_bus', label: '', bidir: true, tone: 'indigo', pts: [[1045, 258], [1045, 298]] },
+        { id: 'e_r1', from: 'ipc_bus', to: 'rust_graph', label: '', bidir: true, tone: 'indigo', pts: [[200, 338], [200, 398]] },
+        { id: 'e_r2', from: 'ipc_bus', to: 'rust_ai', label: '', bidir: true, tone: 'indigo', pts: [[482, 338], [482, 398]] },
+        { id: 'e_r3', from: 'ipc_bus', to: 'rust_media', label: '', bidir: true, tone: 'indigo', pts: [[764, 338], [764, 398]] },
+        { id: 'e_r4', from: 'ipc_bus', to: 'rust_gateway', label: '', bidir: true, tone: 'indigo', pts: [[1045, 338], [1045, 398]] },
+        { id: 'e_inf1', from: 'rust_ai', to: 'worker_infer', label: 'Local Inference', bidir: true, tone: 'teal', pillAt: [338, 562], pts: [[438, 504], [380, 616]] },
+        { id: 'e_inf2', from: 'rust_media', to: 'worker_infer', label: '', bidir: true, tone: 'teal', pts: [[732, 504], [520, 616]] },
+        { id: 'e_side', from: 'rust_ai', to: 'worker_python', label: 'Agent Runs', bidir: true, tone: 'teal', pillAt: [744, 576], pts: [[534, 504], [790, 616]] },
+        { id: 'e_sql', from: 'rust_graph', to: 'store_sqlite', label: 'SQLite / FTS5', bidir: true, tone: 'ochre', pillAt: [164, 754], pts: [[116, 504], [116, 544], [80, 544], [80, 754], [240, 754], [240, 822]] },
+        { id: 'e_vec', from: 'rust_graph', to: 'store_lance', label: 'RRF Hybrid', bidir: false, tone: 'ochre', pillAt: [468, 762], pts: [[80, 754], [560, 754], [560, 822]] },
+        { id: 'e_chk', from: 'worker_python', to: 'store_sqlite', label: 'Checkpointer', bidir: true, tone: 'ochre', pillAt: [560, 738], pts: [[790, 708], [790, 742], [358, 742], [358, 822]] },
+        { id: 'e_0600', from: 'store_vault', to: 'rust_ai', label: '0600 Policy Read (Rust Core Only)', security: true, tone: 'crimson', pillAt: [818, 764], pts: [[1004, 822], [1004, 764], [647, 764], [647, 546], [482, 546], [482, 504]] },
+        { id: 'e_ext_chrome', from: 'rust_gateway', to: 'ext_chrome', label: 'HTTP Bridge', bidir: true, tone: 'sky', pillAt: [1236, 314], pts: [[1176, 434], [1236, 434], [1236, 208], [1296, 208]] },
+        { id: 'e_ext_cdp', from: 'ext_chrome', to: 'ext_social', label: 'Local CDP', bidir: false, tone: 'sky', pillAt: [1498, 266], pts: [[1455, 254], [1455, 278]] },
+        { id: 'e_ext_mcp', from: 'rust_gateway', to: 'ext_mcp', label: 'OAuth 2.1', bidir: true, tone: 'plum', pillAt: [1236, 482], pts: [[1176, 482], [1296, 482]] },
+        { id: 'e_ext_acp', from: 'rust_ai', to: 'ext_acp', label: 'ACP', bidir: true, tone: 'plum', pillAt: [1236, 595], pts: [[568, 504], [568, 538], [1236, 538], [1236, 595], [1296, 595]] },
+        { id: 'e_ext_cloud', from: 'rust_ai', to: 'ext_llm', label: 'HTTPS · Policy-Gated', bidir: true, dashed: true, tone: 'crimson', pillAt: [1082, 558], pts: [[550, 504], [550, 558], [1226, 558], [1226, 758], [1296, 758]] }
+      ]
+    };
+
+    // =========================================================================
+    // 2. DETERMINISTIC EXCALIDRAW-GRADE HAND-DRAWN SVG ENGINE
+    // =========================================================================
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function hash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function roughRectPath(x, y, w, h, r, seed, pass = 0) {
+      const rand = mulberry32(seed + pass * 113);
+      const j = (n) => (rand() - 0.5) * n;
+      const bow = 1.45 + pass * 0.55;
+      const rr = Math.min(r, w / 3, h / 3);
+      const x0 = x + j(1.2), y0 = y + j(1.2);
+      const x1 = x + w + j(1.2), y1 = y + h + j(1.2);
+      return [
+        `M ${(x0 + rr).toFixed(1)} ${y0.toFixed(1)}`,
+        `Q ${((x0 + x1) / 2).toFixed(1)} ${(y0 + j(bow)).toFixed(1)} ${(x1 - rr).toFixed(1)} ${(y0 + j(0.9)).toFixed(1)}`,
+        `Q ${(x1 + j(0.9)).toFixed(1)} ${(y0 + j(0.9)).toFixed(1)} ${x1.toFixed(1)} ${(y0 + rr).toFixed(1)}`,
+        `Q ${(x1 + j(bow)).toFixed(1)} ${((y0 + y1) / 2).toFixed(1)} ${(x1 + j(0.9)).toFixed(1)} ${(y1 - rr).toFixed(1)}`,
+        `Q ${(x1 + j(0.9)).toFixed(1)} ${(y1 + j(0.9)).toFixed(1)} ${(x1 - rr).toFixed(1)} ${y1.toFixed(1)}`,
+        `Q ${((x0 + x1) / 2).toFixed(1)} ${(y1 + j(bow)).toFixed(1)} ${(x0 + rr).toFixed(1)} ${(y1 + j(0.9)).toFixed(1)}`,
+        `Q ${(x0 + j(0.9)).toFixed(1)} ${(y1 + j(0.9)).toFixed(1)} ${x0.toFixed(1)} ${(y1 - rr).toFixed(1)}`,
+        `Q ${(x0 + j(bow)).toFixed(1)} ${((y0 + y1) / 2).toFixed(1)} ${(x0 + j(0.9)).toFixed(1)} ${(y0 + rr).toFixed(1)}`,
+        `Q ${(x0 + j(0.9)).toFixed(1)} ${(y0 + j(0.9)).toFixed(1)} ${(x0 + rr).toFixed(1)} ${y0.toFixed(1)}`
+      ].join(' ');
+    }
+
+    function hachurePath(x, y, w, h, step, seed) {
+      const rand = mulberry32(seed);
+      const segs = [];
+      for (let d = -h; d < w; d += step) {
+        const x1 = Math.max(x, x + d);
+        const y1 = y + Math.max(0, -d);
+        const x2 = Math.min(x + w, x + d + h);
+        const y2 = y + Math.min(h, w - d);
+        if (x2 > x1 + 2 && y2 > y1 + 2) {
+          segs.push(`M ${(x1 + (rand() - 0.5) * 1.4).toFixed(1)} ${(y1 + (rand() - 0.5) * 1.4).toFixed(1)} L ${(x2 + (rand() - 0.5) * 1.4).toFixed(1)} ${(y2 + (rand() - 0.5) * 1.4).toFixed(1)}`);
+        }
+      }
+      return segs.join(' ');
+    }
+
+    function smoothHandPolyline(pts, seed, radius = 14) {
+      const rand = mulberry32(seed);
+      if (pts.length === 2) {
+        const [p0, p1] = pts;
+        const mx = (p0[0] + p1[0]) / 2 + (rand() - 0.5) * 3.2;
+        const my = (p0[1] + p1[1]) / 2 + (rand() - 0.5) * 3.2;
+        return `M ${p0[0]} ${p0[1]} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p1[0]} ${p1[1]}`;
+      }
+      const cmds = [`M ${pts[0][0]} ${pts[0][1]}`];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1], p1 = pts[i], p2 = pts[i + 1];
+        const v1x = p0[0] - p1[0], v1y = p0[1] - p1[1];
+        const v2x = p2[0] - p1[0], v2y = p2[1] - p1[1];
+        const l1 = Math.hypot(v1x, v1y) || 1;
+        const l2 = Math.hypot(v2x, v2y) || 1;
+        const r = Math.min(radius, l1 * 0.42, l2 * 0.42);
+        const ax = p1[0] + (v1x / l1) * r;
+        const ay = p1[1] + (v1y / l1) * r;
+        const bx = p1[0] + (v2x / l2) * r;
+        const by = p1[1] + (v2y / l2) * r;
+        cmds.push(`L ${ax.toFixed(1)} ${ay.toFixed(1)}`);
+        cmds.push(`Q ${p1[0].toFixed(1)} ${p1[1].toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)}`);
+      }
+      const last = pts[pts.length - 1];
+      cmds.push(`L ${last[0]} ${last[1]}`);
+      return cmds.join(' ');
+    }
+
+    function openArrowhead(from, to, size = 8.5) {
+      const dx = to[0] - from[0], dy = to[1] - from[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const px = -uy, py = ux;
+      const a1x = to[0] - ux * size + px * (size * 0.56);
+      const a1y = to[1] - uy * size + py * (size * 0.56);
+      const a2x = to[0] - ux * size - px * (size * 0.56);
+      const a2y = to[1] - uy * size - py * (size * 0.56);
+      return `M ${a1x.toFixed(1)} ${a1y.toFixed(1)} L ${to[0].toFixed(1)} ${to[1].toFixed(1)} L ${a2x.toFixed(1)} ${a2y.toFixed(1)}`;
+    }
+
+    function iconSvg(name, x, y, color) {
+      const p = {
+        canvas: `<rect x="3" y="4" width="16" height="14" rx="2"/><path d="M8 4v14M3 11h16"/><circle cx="14" cy="7.5" r="1.2"/>`,
+        book:   `<path d="M3.5 5C3.5 4.4 4 4 4.6 4H11v14H4.6c-.6 0-1.1-.4-1.1-1z"/><path d="M18.5 5c0-.6-.5-1-1.1-1H11v14h6.4c.6 0 1.1-.4 1.1-1z"/>`,
+        mic:    `<rect x="8.2" y="2.5" width="5.6" height="9.5" rx="2.8"/><path d="M5.5 10.5a5.5 5.5 0 0 0 11 0M11 16v3.5M8 19.5h6"/>`,
+        layers: `<path d="M11 3l8 4.4-8 4.4-8-4.4L11 3z"/><path d="M3 12l8 4.4L19 12M3 15.8l8 4.4 8-4.4"/>`,
+        graph:  `<circle cx="11" cy="11" r="2.3"/><circle cx="4.5" cy="5.5" r="1.8"/><circle cx="17.5" cy="6.5" r="1.8"/><circle cx="16" cy="16.8" r="1.8"/><path d="M6.2 6.8l3.1 2.7M15.8 7.6l-3 2.1M12.5 13l2.1 2.3"/>`,
+        shield: `<path d="M11 2.5l6.5 2.8v4.8c0 4.4-2.8 7.6-6.5 9.2-3.7-1.6-6.5-4.8-6.5-9.2V5.3L11 2.5z"/><path d="M8.6 11l1.7 1.7L14 9"/>`,
+        film:   `<rect x="3" y="4.5" width="16" height="13" rx="2"/><path d="M9.5 8.8l4.5 2.2-4.5 2.2z"/>`,
+        plug:   `<path d="M7.5 6.5v4.5a3.5 3.5 0 0 0 7 0V6.5M9.2 3v3.5M12.8 3v3.5M11 14.5v4.5"/>`,
+        chip:   `<rect x="5.5" y="5.5" width="11" height="11" rx="2"/><path d="M8.5 2.2v3.3M13.5 2.2v3.3M8.5 16.5v3.3M13.5 16.5v3.3M2.2 8.5h3.3M2.2 13.5h3.3M16.5 8.5h3.3M16.5 13.5h3.3"/>`,
+        bot:    `<rect x="3.5" y="7" width="15" height="10.5" rx="2.8"/><path d="M11 3.5V7M8.2 11.8h.01M13.8 11.8h.01M8.8 14.8h4.4"/>`,
+        db:     `<ellipse cx="11" cy="5.5" rx="6.5" ry="2.5"/><path d="M4.5 5.5v11c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-11M4.5 11c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5"/>`,
+        vector: `<path d="M11 2.8l7.2 4.1v8.2L11 19.2l-7.2-4.1V6.9L11 2.8z"/><path d="M11 11l7.2-4.1M11 11v8.2M11 11L3.8 6.9"/>`,
+        lock:   `<rect x="4.5" y="9.5" width="13" height="9.2" rx="2.2"/><path d="M7.5 9.5V6.8a3.5 3.5 0 0 1 7 0v2.7"/><circle cx="11" cy="14" r="1.2"/>`,
+        puzzle: `<path d="M4 8.5h3.6a1.8 1.8 0 1 1 3.6 0h3.8v3.6a1.8 1.8 0 1 1 0 3.6v2.8H4v-2.8a1.8 1.8 0 1 0 0-3.6V8.5z"/>`,
+        mega:   `<path d="M4 9.2l11-4.5v12.6L4 12.8V9.2z"/><path d="M7.2 14l1.4 4.2"/>`,
+        mcp:    `<path d="M3.5 11h3.8M14.7 11h3.8"/><circle cx="11" cy="11" r="3.6"/><path d="M11 3.5v3.8M11 14.7v3.8"/>`,
+        agent:  `<circle cx="11" cy="7.5" r="3.2"/><path d="M4.5 18.2c.6-3.2 3.1-5 6.5-5s5.9 1.8 6.5 5"/>`,
+        cloud:  `<path d="M6.5 16.5h9.2a3.6 3.6 0 0 0 .7-7.1A5 5 0 0 0 6.7 7.8a3.4 3.4 0 0 0-.2 8.7z"/>`
+      }[name] || `<circle cx="11" cy="11" r="6"/>`;
+      return `<g transform="translate(${x}, ${y})" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${p}</g>`;
+    }
+
+    const THEMES = {
+      whiteboard: {
+        bg: '#ffffff',
+        titleInk: '#171f2e',
+        titleSwipe: 'rgba(253, 224, 71, 0.50)',
+        subInk: '#475569',
+        tones: {
+          slate:   { stroke: '#334155', fill: '#ffffff', zone: 'transparent', ink: '#1e293b', hatch: 'rgba(148, 163, 184, 0.22)' },
+          cobalt:  { stroke: '#1d4ed8', fill: '#ffffff', zone: 'transparent', ink: '#1e3a8a', hatch: 'rgba(96, 165, 250, 0.18)' },
+          indigo:  { stroke: '#4338ca', fill: '#ffffff', zone: 'transparent', ink: '#312e81', hatch: 'rgba(129, 140, 248, 0.18)' },
+          teal:    { stroke: '#047857', fill: '#ffffff', zone: 'transparent', ink: '#065f46', hatch: 'rgba(52, 211, 153, 0.18)' },
+          ochre:   { stroke: '#b45309', fill: '#ffffff', zone: 'transparent', ink: '#92400e', hatch: 'rgba(251, 191, 36, 0.24)' },
+          sky:     { stroke: '#0369a1', fill: '#ffffff', zone: 'transparent', ink: '#075985', hatch: 'rgba(56, 189, 248, 0.18)' },
+          plum:    { stroke: '#7e22ce', fill: '#ffffff', zone: 'transparent', ink: '#581c87', hatch: 'rgba(192, 132, 252, 0.18)' },
+          crimson: { stroke: '#b91c1c', fill: '#fffafa', zone: 'transparent', ink: '#991b1b', hatch: 'rgba(248, 113, 113, 0.24)' }
+        }
+      },
+      watercolor: {
+        bg: '#f5efe4',
+        titleInk: '#1b2436',
+        titleSwipe: 'rgba(209, 203, 238, 0.72)',
+        subInk: '#4b5563',
+        tones: {
+          slate:   { stroke: '#4b5568', fill: 'rgba(255, 253, 248, 0.52)', zone: 'rgba(255, 252, 246, 0.45)', ink: '#263042', wash: 'rgba(226, 224, 216, 0.45)' },
+          cobalt:  { stroke: '#355c8f', fill: 'rgba(246, 250, 255, 0.92)', zone: 'rgba(213, 230, 247, 0.48)', ink: '#21426d', wash: 'rgba(203, 224, 246, 0.70)' },
+          indigo:  { stroke: '#4d4887', fill: 'rgba(248, 247, 254, 0.92)', zone: 'rgba(224, 220, 246, 0.48)', ink: '#332f69', wash: 'rgba(216, 211, 243, 0.72)' },
+          teal:    { stroke: '#2c6e5c', fill: 'rgba(245, 251, 248, 0.92)', zone: 'rgba(211, 237, 224, 0.50)', ink: '#1d5243', wash: 'rgba(200, 233, 216, 0.72)' },
+          ochre:   { stroke: '#9e6224', fill: 'rgba(254, 250, 242, 0.93)', zone: 'rgba(248, 231, 205, 0.52)', ink: '#784614', wash: 'rgba(246, 223, 188, 0.76)' },
+          sky:     { stroke: '#2b6b8c', fill: 'rgba(245, 251, 254, 0.92)', zone: 'rgba(211, 236, 246, 0.48)', ink: '#1c4f6b', wash: 'rgba(199, 230, 244, 0.72)' },
+          plum:    { stroke: '#73447d', fill: 'rgba(252, 246, 253, 0.92)', zone: 'rgba(237, 220, 242, 0.48)', ink: '#572d61', wash: 'rgba(232, 210, 238, 0.72)' },
+          crimson: { stroke: '#a83640', fill: 'rgba(254, 244, 244, 0.94)', zone: 'rgba(248, 219, 221, 0.52)', ink: '#85222b', wash: 'rgba(247, 207, 210, 0.80)' }
+        }
+      }
+    };
+
+    const svg = document.getElementById('diagram');
+    const state = { mode: 'whiteboard', selectedId: null, securityOnly: false, scale: 1, tx: 0, ty: 0 };
+
+    function isNodeFocused(n) {
+      if (state.securityOnly) return !!n.security;
+      if (!state.selectedId) return true;
+      if (n.id === state.selectedId) return true;
+      return ARCHITECTURE_IR.edges.some(e => (e.from === state.selectedId && e.to === n.id) || (e.to === state.selectedId && e.from === n.id));
+    }
+
+    function isEdgeFocused(e) {
+      if (state.securityOnly) return !!e.security;
+      if (!state.selectedId) return true;
+      return e.from === state.selectedId || e.to === state.selectedId;
+    }
+
+    function compile() {
+      const th = THEMES[state.mode];
+      const isWB = state.mode === 'whiteboard';
+      const out = [];
+
+      out.push(`
+        <defs>
+          <filter id="wcSoft" x="-10%" y="-10%" width="120%" height="120%">
+            <feGaussianBlur stdDeviation="4" />
+          </filter>
+        </defs>
+      `);
+
+      out.push(`<rect x="-120" y="-120" width="1920" height="1260" fill="${th.bg}" />`);
+
+      out.push(`
+        <g>
+          <path d="M 624 28 Q 840 20 1056 30 L 1050 58 Q 840 52 630 60 Z" fill="${th.titleSwipe}" ${isWB ? '' : 'filter="url(#wcSoft)"'} />
+          <text x="840" y="48" text-anchor="middle" class="txt-title" font-size="40" fill="${th.titleInk}">${ARCHITECTURE_IR.meta.title}</text>
+          <text x="840" y="74" text-anchor="middle" class="txt-mono" font-size="12" fill="${th.subInk}">${ARCHITECTURE_IR.meta.subtitle}</text>
+        </g>
+      `);
+
+      for (const b of ARCHITECTURE_IR.boundaries) {
+        const t = th.tones[b.tone];
+        const seed = hash(b.id);
+        const r = b.outer ? 18 : 13;
+        const p1 = roughRectPath(b.x, b.y, b.w, b.h, r, seed, 0);
+        out.push(`
+          <g>
+            ${!isWB ? `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${r}" fill="${t.zone}" />` : ''}
+            <path d="${p1}" fill="none" stroke="${t.stroke}" stroke-width="${b.outer ? 2.0 : 1.55}" stroke-dasharray="${b.outer ? '10 7' : '7 6'}" stroke-linecap="round" opacity="${b.outer ? 0.65 : 0.72}" />
+            <text x="${b.x + 18}" y="${b.y + 24}" class="txt-layer" font-size="${b.outer ? 13.5 : 12.5}" fill="${t.ink}">${b.title}</text>
+          </g>
+        `);
+      }
+
+      const edgePills = [];
+      for (const e of ARCHITECTURE_IR.edges) {
+        const t = th.tones[e.tone] || th.tones.slate;
+        const seed = hash(e.id);
+        const focused = isEdgeFocused(e);
+        const d = smoothHandPolyline(e.pts, seed, 14);
+        const headEnd = openArrowhead(e.pts[e.pts.length - 2], e.pts[e.pts.length - 1], e.security ? 9.5 : 8);
+        const headStart = e.bidir ? openArrowhead(e.pts[1], e.pts[0], 8) : '';
+
+        out.push(`
+          <g class="arch-edge${focused ? ' is-focused' : ''}">
+            <path d="${d}" fill="none" stroke="${t.stroke}" stroke-width="${e.security ? 2.5 : 1.85}" ${e.dashed ? 'stroke-dasharray="7 6"' : ''} stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${headEnd} ${headStart}" fill="none" stroke="${t.stroke}" stroke-width="${e.security ? 2.5 : 1.85}" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        `);
+
+        if (e.label) {
+          let lx, ly;
+          if (e.pillAt) {
+            [lx, ly] = e.pillAt;
+          } else {
+            const mid = Math.floor(e.pts.length / 2);
+            const pA = e.pts[mid - 1], pB = e.pts[mid];
+            lx = (pA[0] + pB[0]) / 2;
+            ly = (pA[1] + pB[1]) / 2;
+          }
+          const pw = e.label.length * 7.2 + 20;
+          const pillBg = e.security ? '#fef2f2' : th.bg;
+          edgePills.push(`
+            <g class="arch-edge${focused ? ' is-focused' : ''}">
+              <rect x="${(lx - pw / 2).toFixed(1)}" y="${(ly - 10.5).toFixed(1)}" width="${pw.toFixed(1)}" height="21" rx="10.5" fill="${pillBg}" stroke="${t.stroke}" stroke-width="${e.security ? 1.5 : 1.05}" />
+              <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" class="txt-edge" font-size="12" fill="${t.ink}">${e.label}</text>
+            </g>
+          `);
+        }
+      }
+      out.push(edgePills.join(''));
+
+      for (const n of ARCHITECTURE_IR.nodes) {
+        const t = th.tones[n.tone];
+        const seed = hash(n.id);
+        const isSel = state.selectedId === n.id;
+        const focused = isNodeFocused(n);
+        const r = n.bus ? 20 : 12;
+        const p1 = roughRectPath(n.x, n.y, n.w, n.h, r, seed, 0);
+        const p2 = roughRectPath(n.x, n.y, n.w, n.h, r, seed, 1);
+
+        let body = '';
+        if (n.bus) {
+          body = `
+            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${r}" fill="${isWB ? '#f5f6fb' : t.wash}" />
+            <rect class="node-ring" x="${n.x - 4}" y="${n.y - 4}" width="${n.w + 8}" height="${n.h + 8}" rx="${r + 4}" fill="none" stroke="${t.stroke}" stroke-width="2.4" opacity="0.35" />
+            <path d="${p1}" fill="none" stroke="${t.stroke}" stroke-width="2.0" stroke-linecap="round" />
+            <path d="${p2}" fill="none" stroke="${t.stroke}" stroke-width="0.9" opacity="0.4" stroke-linecap="round" />
+            <text x="${n.x + n.w / 2}" y="${n.y + 25}" text-anchor="middle" class="txt-node" font-size="17" fill="${t.ink}">${n.title}</text>
+          `;
+        } else {
+          const accentStrip = isWB
+            ? (n.security ? `<path d="${hachurePath(n.x + 6, n.y + 6, 42, n.h - 12, 8, seed + 7)}" stroke="${t.hatch}" stroke-width="1.6" stroke-linecap="round" />` : `<path d="${hachurePath(n.x + 8, n.y + 6, n.w - 16, 26, 9, seed + 7)}" stroke="${t.hatch}" stroke-width="1.4" stroke-linecap="round" />`)
+            : `<rect x="${n.x + 3}" y="${n.y + 3}" width="${n.w - 6}" height="32" rx="10" fill="${t.wash}" opacity="0.62" />`;
+
+          body = `
+            <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${r}" fill="${t.fill}" />
+            ${accentStrip}
+            <rect class="node-ring" x="${n.x - 4}" y="${n.y - 4}" width="${n.w + 8}" height="${n.h + 8}" rx="${r + 4}" fill="none" stroke="${t.stroke}" stroke-width="2.4" opacity="0.36" />
+            <path d="${p1}" fill="none" stroke="${t.stroke}" stroke-width="${n.security ? 2.3 : 1.85}" ${n.dashed ? 'stroke-dasharray="7 5"' : ''} stroke-linecap="round" />
+            <path d="${p2}" fill="none" stroke="${t.stroke}" stroke-width="0.85" opacity="0.38" stroke-linecap="round" />
+            ${iconSvg(n.icon, n.x + 11, n.y + 12, t.stroke)}
+            <text x="${n.x + 38}" y="${n.y + 28}" class="txt-node" font-size="15.5" fill="#0f172a">${n.title}</text>
+            <text x="${n.x + 14}" y="${n.y + 55}" class="txt-mono" font-size="10.8" fill="${t.ink}">${n.tech}</text>
+            <text x="${n.x + 14}" y="${n.y + 77}" class="txt-sub" font-size="12.6" fill="${th.subInk}">${n.sub}</text>
+          `;
+        }
+
+        out.push(`<g class="arch-node${isSel ? ' is-selected' : ''}${focused ? ' is-focused' : ''}" data-id="${n.id}">${body}</g>`);
+      }
+
+      out.push(`
+        <g transform="translate(0, 976)">
+          <line x1="250" y1="8" x2="294" y2="8" stroke="#4338ca" stroke-width="2.2" stroke-linecap="round" />
+          <text x="304" y="13" class="txt-sub" font-size="14" fill="${th.subInk}">Local IPC / Data Flow</text>
+          <line x1="510" y1="8" x2="554" y2="8" stroke="#b91c1c" stroke-width="2.0" stroke-dasharray="6 5" stroke-linecap="round" />
+          <text x="564" y="13" class="txt-sub" font-size="14" fill="${th.subInk}">Policy-Gated Cloud (Off by Default)</text>
+          <line x1="850" y1="8" x2="894" y2="8" stroke="#b91c1c" stroke-width="2.6" stroke-linecap="round" />
+          <text x="904" y="13" class="txt-sub" font-size="14" fill="#991b1b">Security Invariant (Read-Only Core)</text>
+          <text x="1632" y="13" text-anchor="end" class="txt-mono" font-size="11.5" fill="${th.subInk}">IR: ${ARCHITECTURE_IR.schema}</text>
+        </g>
+      `);
+
+      svg.classList.toggle('has-focus', state.securityOnly || !!state.selectedId);
+      svg.innerHTML = out.join('');
+
+      svg.querySelectorAll('.arch-node').forEach(el => {
+        el.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const node = ARCHITECTURE_IR.nodes.find(n => n.id === el.getAttribute('data-id'));
+          if (node) openNodeDrawer(node);
+        });
+      });
+    }
+
+    const viewport = document.getElementById('viewport');
+    const sceneWrap = document.getElementById('scene-wrap');
+    const drawer = document.getElementById('drawer');
+    const drawerTag = document.getElementById('drawerTag');
+    const drawerTitle = document.getElementById('drawerTitle');
+    const drawerBody = document.getElementById('drawerBody');
+
+    function applyTransform() {
+      sceneWrap.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.scale})`;
+    }
+
+    function fitStage() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight - 66;
+      state.scale = Math.min((vw - 88) / 1680, (vh - 26) / 1020);
+      state.tx = 0;
+      state.ty = -26;
+      applyTransform();
+    }
+
+    function openNodeDrawer(node) {
+      state.selectedId = node.id;
+      drawerTag.textContent = node.layer.toUpperCase();
+      drawerTitle.textContent = node.title;
+      const rel = ARCHITECTURE_IR.edges.filter(e => e.from === node.id || e.to === node.id);
+      const edgesHtml = rel.map(e => {
+        const otherId = e.from === node.id ? e.to : e.from;
+        const other = ARCHITECTURE_IR.nodes.find(n => n.id === otherId);
+        const arrow = e.bidir ? '↔' : (e.from === node.id ? '→' : '←');
+        return `<li><strong>${arrow} ${other ? other.title : otherId}</strong>${e.label ? ' · ' + e.label : ''}</li>`;
+      }).join('') || '<li>No direct edges</li>';
+
+      drawerBody.innerHTML = `
+        <p class="drawer-desc">${node.desc}</p>
+        <div class="drawer-meta">source: ${node.path}</div>
+        <div class="drawer-edges-title">Connected Flows</div>
+        <ul class="drawer-edges">${edgesHtml}</ul>
+        <a class="drawer-link" href="${ARCHITECTURE_IR.meta.repoBase + node.path}" target="_blank" rel="noopener noreferrer">Open Source ↗</a>
+      `;
+      drawer.classList.add('open');
+      compile();
+    }
+
+    function openIRDrawer() {
+      state.selectedId = null;
+      drawerTag.textContent = 'TYPED JSON IR';
+      drawerTitle.textContent = ARCHITECTURE_IR.schema;
+      const jsonStr = JSON.stringify(ARCHITECTURE_IR, null, 2);
+      drawerBody.innerHTML = `
+        <p class="drawer-desc">Any text LLM emits this deterministic Typed JSON IR; the compiler renders both Pure-White Whiteboard and Watercolor hand-drawn architecture diagrams with zero image-generation models.</p>
+        <pre class="ir-pre" id="irPre"></pre>
+        <button class="copy-btn" id="copyIrBtn" type="button">Copy JSON IR</button>
+      `;
+      document.getElementById('irPre').textContent = jsonStr;
+      document.getElementById('copyIrBtn').addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(jsonStr).then(() => showToast('JSON IR copied to clipboard'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = jsonStr;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('JSON IR copied to clipboard');
+        }
+      });
+      drawer.classList.add('open');
+      compile();
+    }
+
+    function closeDrawer() {
+      state.selectedId = null;
+      drawer.classList.remove('open');
+      compile();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    let dragging = false, sx = 0, sy = 0;
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.arch-node')) return;
+      dragging = true;
+      sx = e.clientX - state.tx;
+      sy = e.clientY - state.ty;
+      viewport.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      state.tx = e.clientX - sx;
+      state.ty = e.clientY - sy;
+      applyTransform();
+    });
+    window.addEventListener('pointerup', () => { dragging = false; viewport.classList.remove('dragging'); });
+    viewport.addEventListener('click', (e) => { if (!e.target.closest('.arch-node') && state.selectedId) closeDrawer(); });
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.08 : 0.92;
+      state.scale = Math.max(0.35, Math.min(2.6, state.scale * factor));
+      applyTransform();
+    }, { passive: false });
+
+    const btnWB = document.getElementById('btnWB');
+    const btnWC = document.getElementById('btnWC');
+    const btnSec = document.getElementById('btnSec');
+
+    btnWB.addEventListener('click', () => {
+      state.mode = 'whiteboard';
+      document.body.className = 'mode-whiteboard';
+      btnWB.classList.add('active');
+      btnWC.classList.remove('active');
+      compile();
+    });
+
+    btnWC.addEventListener('click', () => {
+      state.mode = 'watercolor';
+      document.body.className = 'mode-watercolor';
+      btnWC.classList.add('active');
+      btnWB.classList.remove('active');
+      compile();
+    });
+
+    btnSec.addEventListener('click', () => {
+      state.securityOnly = !state.securityOnly;
+      btnSec.classList.toggle('sec-on', state.securityOnly);
+      if (state.securityOnly) {
+        const secNode = ARCHITECTURE_IR.nodes.find(n => n.security);
+        if (secNode) openNodeDrawer(secNode);
+      } else {
+        closeDrawer();
+      }
+      compile();
+    });
+
+    document.getElementById('btnIR').addEventListener('click', openIRDrawer);
+    document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.securityOnly = false;
+      btnSec.classList.remove('sec-on');
+      closeDrawer();
+      fitStage();
+    });
+
+    document.getElementById('btnSvg').addEventListener('click', () => {
+      const xml = new XMLSerializer().serializeToString(svg);
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `architecture-${state.mode}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported vector SVG');
+    });
+
+    document.getElementById('btnPng').addEventListener('click', () => {
+      const xml = new XMLSerializer().serializeToString(svg);
+      const img = new Image();
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 1680 * 2;
+        c.height = 1020 * 2;
+        const cctx = c.getContext('2d');
+        cctx.fillStyle = THEMES[state.mode].bg;
+        cctx.fillRect(0, 0, c.width, c.height);
+        cctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.href = c.toDataURL('image/png');
+        a.download = `architecture-${state.mode}-2x.png`;
+        a.click();
+        showToast('Exported 2× PNG');
+      };
+      img.src = url;
+    });
+
+    window.addEventListener('resize', fitStage);
+    compile();
+    fitStage();
+  </script>
+</body>
+</html>

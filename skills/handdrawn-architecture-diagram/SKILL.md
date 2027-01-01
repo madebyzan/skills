@@ -12,12 +12,13 @@ Do **not** use image-generation models. Every box, boundary, connector, label, a
 ## Core Principles
 
 1. **Ground Every Fact Before Drawing**: Inspect the real repository, docs, or user spec first. Never invent services, ports, protocols, crates, or paths. Explicitly note retired or disabled-by-default paths when relevant.
-2. **English-First Architecture Labels**: Default to crisp, idiomatic English for all diagram titles, layer headers, component names, tech subtitles, and edge pills unless the user explicitly asks for another language.
-3. **High-Contrast Light & Dark Dual Themes**:
+2. **Evergreen Labels (Avoid Volatile Numbers)**: Keep diagram labels durable across releases—omit volatile release versions (e.g., `v0.6.2`), commit hashes (e.g., `@ d117547`), exact crate/package counts (e.g., `19 Workspace Crates`), or engine counts (e.g., `5× TTS`). Prefer evergreen architectural phrasing such as `Rust Workspace Crates`, `Speech Studio`, and `Multi-Engine TTS` so the diagram does not rot on every release.
+3. **English-First Architecture Labels**: Default to crisp, idiomatic English for all diagram titles, layer headers, component names, tech subtitles, and edge pills unless the user explicitly asks for another language.
+4. **High-Contrast Light & Dark Dual Themes**:
    - **Light (default)**: Pure `#ffffff` whiteboard canvas (no dot grid), crisp color-coded markers, diagonal hachure accents, and double-pass hand-inked strokes.
    - **Dark (toggle)**: Deep charcoal-slate `#0f141d` canvas with tinted dark card surfaces, luminous high-contrast hand-inked strokes, and matching dark dock/drawer chrome.
-4. **Zero-Flicker Interaction**: Hovering a node only lifts the card slightly (`translateY(-2px)`) and shows its soft focus ring—**never** dim sibling nodes or edges on hover. Focus dimming happens only on explicit click or invariant-toggle mode.
-5. **Font-Embedded Export Fidelity**: Standalone SVG and 2× PNG exports must inline base64 `@font-face` rules (`Caveat`, `Patrick Hand`, `JetBrains Mono`) into `<svg><defs><style>` so hand-drawn typography never falls back to system fonts when exported.
+5. **Zero-Flicker Interaction**: Hovering a node only lifts the card slightly (`translateY(-2px)`) and shows its soft focus ring—**never** dim sibling nodes or edges on hover. Focus dimming happens only on explicit click or invariant-toggle mode.
+6. **Font-Embedded Export Fidelity**: Standalone SVG and 2× PNG exports must inline base64 `@font-face` rules (`Caveat`, `Patrick Hand`, `JetBrains Mono`) into `<svg><defs><style>` so hand-drawn typography never falls back to system fonts when exported.
 
 ## Workflow
 
@@ -54,6 +55,7 @@ Follow the exact schema and layout rules in `references/ir-schema.md`:
 2. Replace `const ARCHITECTURE_IR = { ... };` with the project's JSON IR (and update `<title>`).
 3. Verify the rendered HTML:
    - Zero overlapping cards, labels, or connectors.
+   - Zero volatile version numbers, commit hashes, or fragile component counts in visible labels.
    - All nodes have accurate `path` and `desc` for the click-to-inspect drawer.
    - Both **Light** (`#ffffff`) and **Dark** (`#0f141d`) modes have crisp legibility across cards, edges, pills, and legend.
    - **Export SVG** and **Export 2× PNG** preserve `Caveat`, `Patrick Hand`, and `JetBrains Mono` via `buildPortableSvgString()`.
